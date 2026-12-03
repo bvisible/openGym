@@ -31,21 +31,27 @@
     "lean-qr": "^2.7.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4",
+    "react-router-dom": "^7.18.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.3",
-    "@capacitor/cli": "^8.5.3",
+    "@capacitor/cli": "^8.6.3",
     "@capacitor/ios": "^8.5.3",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.39.5",
     "fast-check": "^4.10.2",
     "globals": "^16.5.0",
-    "happy-dom": "^20.14.6",
+    "happy-dom": "^21.0.4",
     "linkedom": "^0.18.13",
     "vite": "^8.3.4",
     "vitest": "^4.1.12"
+  },
+  "//": "//// Neoffice — overrides.tar: @capacitor/cli (8.6.3 and 9.0.0 alike) still asks for tar ^7.5.3, and every tar 7 has the symlink and PAX advisories fixed only in tar 8.0.2+ (GHSA-mhqm-9wj8-w7r4 and others). The CLI only calls extract({ file, cwd }) on its own template archives, which tar 8 keeps. Remove the override once @capacitor/cli depends on tar >= 8.0.2.",
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "^8.1.1"
+    }
   }
 }
