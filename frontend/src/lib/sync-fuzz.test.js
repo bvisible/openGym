@@ -199,7 +199,12 @@ function run(seed, opts = {}) {
     editCustom(r) {
       if (!r.S.customEx.length) return null
       const id = pick(r.S.customEx).id; let rec
-      update(r, S => { rec = S.customEx.find(x => x.id === id); rec.name = 'C' + id + '-' + ri(1000) })
+      const v = 'C' + id + '-' + ri(1000)
+      //// Neoffice — an edit that draws the value the entry already holds is a save that changes
+      // nothing: nothing is stamped, no other device can see it, so it is no last change to note.
+      // Counted as one, it beat a real change made earlier on a device it never met (seed 14204).
+      if (r.S.customEx.find(x => x.id === id).name === v) return null
+      update(r, S => { rec = S.customEx.find(x => x.id === id); rec.name = v })
       note('c:' + id, rec.name, r.i)
       if (truth.get('cm:' + id)?.val === DEL && rec.media) note('cm:' + id, rec.media.hash, r.i)
       return `editCustom ${id}`
@@ -243,6 +248,7 @@ function run(seed, opts = {}) {
     setNote(r) {
       const ex = pick(EXS); const v = R() < 0.3 ? null : 'n' + ri(1000)
       if (v == null && !(ex in r.S.exNotes)) return null
+      if (v != null && r.S.exNotes[ex] === v) return null   //// Neoffice — the same: a value drawn equal to the one held changes nothing (seed 14204)
       update(r, S => { if (v == null) delete S.exNotes[ex]; else S.exNotes[ex] = v })
       note('note:' + ex, v == null ? DEL : v, r.i); return `note ${ex}=${v}`
     },
@@ -259,6 +265,7 @@ function run(seed, opts = {}) {
     noteWorkout(r) {
       const W = r.S.workouts; if (!W.length) return null
       const id = pick(W).id; const v = 'n' + ri(1000)
+      if (W.find(x => x.id === id).note === v) return null   //// Neoffice — the same: a value drawn equal to the one held changes nothing (seed 14204)
       let rec
       update(r, (S, now) => { rec = S.workouts.find(x => x.id === id); rec.note = v; stampWorkout(rec, now) })
       note('wn:' + id, v, r.i)
@@ -268,6 +275,7 @@ function run(seed, opts = {}) {
     renameRoutine(r) {
       if (!r.S.routines.length) return null
       const id = pick(r.S.routines).id; const v = 'R' + id + '-' + ri(1000); let rec
+      if (r.S.routines.find(x => x.id === id).name === v) return null   //// Neoffice — the same: a value drawn equal to the one held changes nothing (seed 14204)
       update(r, S => { rec = S.routines.find(x => x.id === id); rec.name = v })
       note('rn:' + id, v, r.i)
       { const was = truth.get('r:' + id); note('r:' + id, was && was.val !== DEL ? was.val : clone(rec.ex), r.i) }
@@ -284,6 +292,7 @@ function run(seed, opts = {}) {
     editCard(r) {
       if (!r.S.gymCards.length) return null
       const id = pick(r.S.gymCards).id; const v = 'L' + ri(1000)
+      if (r.S.gymCards.find(x => x.id === id).label === v) return null   //// Neoffice — the same: a value drawn equal to the one held changes nothing (seed 14204)
       update(r, S => { S.gymCards.find(x => x.id === id).label = v })
       note('gl:' + id, v, r.i); note('g:' + id, true, r.i)
       return `editCard ${id}`
@@ -428,5 +437,22 @@ describe('sync fuzz: every device converges on every last change', () => {
       }
       expect(bad.slice(0, 5)).toEqual([])
     }, 120000)
+  }
+})
+
+//// Neoffice — the seeds the weekly audit found red, run on their own so they stay green, as the
+// comment above SEED_BASE asks. Each runs with the options of the case that found it.
+// 14204 (three devices, long offline gaps): a rename drew the name the routine already had. That
+// save changes nothing, so nothing is stamped and no device can see it, but the model counted it as
+// the routine's last rename and wanted it over a real rename made earlier on another device.
+const FOUND = [
+  { seed: 14204, opts: { ops: 150, replicas: 3, gap: 300000 } },
+]
+
+describe('sync fuzz: the seeds the weekly audit found', () => {
+  for (const { seed, opts } of FOUND) {
+    it(`seed ${seed}`, () => {
+      expect(run(seed, opts).problems).toEqual([])
+    })
   }
 })
