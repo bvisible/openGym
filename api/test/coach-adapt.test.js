@@ -68,7 +68,11 @@ test('context: the active gym loads by size only, never by name; challenges are 
   assert.equal(challengesOf({ ...S, monthlyChallenges: false }, NOW), null);
 });
 
-test('review payload: warm-ups, programmes, muscles, gym, challenges and the daily weigh-in value', () => {
+test('review payload: warm-ups, programmes, muscles, gym, challenges and the daily weigh-in value', (t) => {
+  //// Neoffice — reviewWindow takes its twelve-week cutoff from the real clock, not from `now`: past
+  //// 19.01.2027 it drops these sessions and weigh-ins of October 2026 and the test is red (the Weekly audit's
+  //// six weeks ahead was on 07.12.2026). The clock is held at NOW for this test. To drop if upstream does.
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const p = payloadLib.build(S, { handle: H, kind: 'review', now: NOW });
   assert.equal(p.meta.warmups, 'compounds');
   const [bench, curl] = p.plan.routines[0].ex;

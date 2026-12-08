@@ -3,7 +3,8 @@
 // event, a tick's restEnd), the two clocks (`now`, `off`), a set's identity (#1162: sid, addSet,
 // removeSet), the later of two changes of a set by its stamp, and the snapshot sent at once and on
 // the way to the background. End to end on the simulator in watch-sync.sim2.test.js.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+//// Neoffice — afterEach added: « a watch's rest event » below holds its clock and gives it back.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildSnapshot, watchRestTimer, restShape, restAtFor, noteRestChange, watchTickRest, applyRestStep, phoneClock, MAX_OFF_MS,
   needsSetIds, ensureSetIds, rowBySid, addWatchSet, removeWatchSet, setStamp, editedDoneRows, patchSetIn, ensureWatchSet,
@@ -134,6 +135,12 @@ describe('the two clocks', () => {
 })
 
 describe('a watch\'s rest event', () => {
+  //// Neoffice — these events are stamped just before T (15.01.2027 08:00 UTC) while the sync stamps the
+  //// phone's own last change with the real clock: past T every event reads as older and nothing applies (the
+  //// Weekly audit's six weeks ahead was red on 07.12.2026; the plain Tests would be from 15.01.2027). The
+  //// clock is held a minute before T for these tests. To drop if upstream pins its clock here.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: T - 60_000 }) })
+  afterEach(() => { vi.useRealTimers() })
   const ui = () => {
     let timer = { endsAt: T + 60_000, total: 90, left: 60 }
     const calls = []
