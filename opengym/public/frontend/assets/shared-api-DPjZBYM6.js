@@ -1,0 +1,1 @@
+import"./i18n-D7eZeMyr.js";import"./api-5Q00RBZD.js";var e=e=>e?.shared&&Array.isArray(e.shared.types)?e.shared:null,t=(t,n)=>!!n&&!n.guest&&!!e(t);export{t};
