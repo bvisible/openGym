@@ -15,7 +15,7 @@ vi.mock('../lib/rest-alert.js', () => ({
   bindNativeRest: vi.fn(cb => { h.native = cb }),
   toneNative: vi.fn(() => Promise.resolve(true)),
 }))
-vi.mock('../lib/sound.js', () => ({ beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
+vi.mock('../lib/sound.js', () => ({ prepareAudio: vi.fn(), beep: vi.fn(), chime: vi.fn(), vibrate: vi.fn(), alertBuzz: vi.fn() }))
 vi.mock('../lib/api.js', () => ({
   //// Neoffice — BOOT: the page's boot data (lib/api.js), read by our screens at import.
   BOOT: {}, api: vi.fn(() => Promise.resolve({ ok: true })) }))

@@ -168,6 +168,15 @@ describe('not connected — it says so, and what to do', () => {
     expect(text()).toBe('Your server’s address answered with something other than openGym (HTTP 200). Your changes are kept here.')
   })
 
+  //// Neoffice — v1.4.6's Cloudflare Access wording (connectionView, components/ServerSync.jsx) is kept; its pairing tests are not (no pairing here).
+  it('Cloudflare Access saying no is named as such, not "unreachable" (#1529)', () => {
+    mocks.MOBILE = true
+    const v = connectionView(sync('error', { lastError: { status: 403, code: 'cf-access' } }), { mobile: true, online: true })
+    expect(v.line).toBe('Cloudflare Access refused the request')
+    expect(v.banner).toMatch(/service token/)
+    expect(v.action).toBe('retry')
+  })
+
   it('a session that ended mid-use: « Sign in » renders the page again, which shows the sign-in screen', async () => {   //// Neoffice — ours: « Sign in » renders the page again
     mocks.sync = sync('auth', { auth: true, pending: true, lastError: { status: 403, code: 'auth' } })
     render()

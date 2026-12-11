@@ -51,7 +51,8 @@ describe('Brazilian Portuguese locale', () => {
     //// Recomputed after the v1.4.5 merge (4,282 overrides, 1,957 inherited): upstream's own pt-BR overrides of its 2,232 new strings, plus our 114.
     //// Recomputed for the starter routines' names (#2705; 4,282 overrides, 1,976 inherited): « Corpo inteiro A », « Halteres A »… read the same in Brazil.
     //// Recomputed for the package session's two sentences (#2734; 4,282 overrides, 1,978 inherited): « Foi utilizada uma sessão do teu pacote… » reads the same in Brazil.
-    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('7e9f50489990328acdd893b691927fda592193c78843d220439bde48f5eb768e')
+    //// Recomputed after the v1.4.6 merge (4,402 overrides, 2,000 inherited; were 4,282 and 1,978): upstream's own pt-BR wording of 120 new strings, 22 more read the same in Brazil and inherit.
+    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('ac7213a5d07ba7922610a49a5f34132104c3af936eaa59b0d0b1f15377a2bdc4')
   })
 
   // pt-PT labelled Unpair 'Desfazer': Undo, in Portuguese (it is pt-BR's Undo), on the button that

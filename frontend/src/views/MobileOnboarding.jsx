@@ -6,6 +6,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
 import BrandLogo from '../components/BrandLogo.jsx'
+import LanguageChip from '../components/LanguageChip.jsx'
 import { Button } from '../components/ui.jsx'
 import { askAddDeviceData } from '../sheets.jsx'
 import { normalizeServerUrl } from '../lib/remote.js'
@@ -66,7 +67,7 @@ export function CfAccessSheet({ close, server = '' }) {
   const onFocus = useSheetKeyboard(addrRef, true, { reveal: true })
   const origin = normalizeServerUrl(addr)
   useEffect(() => {
-    loadCfAccess().then(c => { if (c) { setClientId(c.clientId); setClientSecret(c.clientSecret); setHad(true); if (c.origin) setAddr(c.origin) } })
+    loadCfAccess().then(c => { if (c && !c.unreadable) { setClientId(c.clientId); setClientSecret(c.clientSecret); setHad(true); if (c.origin) setAddr(c.origin) } })
   }, [])
   const save = async (id, secret) => {
     if (!!id.trim() !== !!secret.trim()) { useUI.getState().toast(t('Enter both the Client ID and the Client Secret')); return }
@@ -179,6 +180,8 @@ export default function MobileOnboarding() {
   // openGym Offline (lib/build-caps.js): there is no server to connect to, so one way in.
   const offline = useOfflineBuild()
   const head = <>
+    {/* #1037: the language before anything else, in the corner where it stays out of the way. */}
+    <LanguageChip />
     {/* The official lockup (assets/logo), not an icon from the app's set. */}
     <h1 style={{ margin: '0 0 10px', display: 'flex', justifyContent: 'center' }}><BrandLogo size={36} /></h1>
   </>

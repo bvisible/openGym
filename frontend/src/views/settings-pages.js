@@ -167,6 +167,8 @@ export const SEARCH = [
   //// Neoffice — v1.4.5's rest before the next exercise: the Normal level's (lib/level-visibility.js showsWorkoutTweaks).
   { page: 'workout', title: 'Rest before the next exercise', icon: 'timer', tint: 'var(--teal)', kw: 'rest break next exercise transition machine walk switch change longer between exercises timer', when: c => c.workoutTweaks !== false },
   { page: 'workout', title: 'Effort per set', icon: 'gauge', tint: 'var(--purple)', mod: 'effort', kw: 'rir rpe effort reps in reserve difficulty', opts: ['RIR', 'RPE'], when: c => c.effort !== false },
+  //// Neoffice — v1.4.6's « Rate warm-ups too » sits under the effort row: it shows when an effort scale is on (it only exists then), at every level.
+  { page: 'workout', title: 'Rate warm-ups too', icon: 'sunrise', tint: 'var(--orange)', mod: 'effort', kw: 'warm-up warmup effort rir rpe rate unrated skip', when: c => c.effortScale },
   { page: 'workout', title: 'Shown under each exercise', icon: 'history', tint: 'var(--blue)', kw: 'last time best set reference previous', opts: ['Last time', 'Best set'] },
   { page: 'workout', title: 'Compare sets with last time', icon: 'arrowUp', tint: 'var(--green)', kw: 'arrow trend last time previous better worse same set compare up down' },
   //// Neoffice — records on the set, their cheer, how close to a record and what a new exercise starts with: the Normal level's (showsWorkoutTweaks).
@@ -174,6 +176,8 @@ export const SEARCH = [
   { page: 'workout', title: 'Cheer on a record', icon: 'bell', tint: 'var(--orange)', kw: 'record sound beep notes pr', when: c => c.workoutTweaks !== false },
   { page: 'workout', title: 'How close to a record', icon: 'target', tint: 'var(--blue)', kw: 'record hint percent e1rm reps close pr', when: c => c.workoutTweaks !== false },
   { page: 'workout', title: 'New exercises start with', icon: 'plus', tint: 'var(--green)', kw: 'new exercise default sets reps weight start added 3x10 2x8', when: c => c.workoutTweaks !== false },
+  //// Neoffice — v1.4.6's own warm-up ramp (#1423): the Normal level's (showsWorkoutTweaks), like the other v1.4.5/6 session rows.
+  { page: 'workout', title: 'Your warm-up ramp', icon: 'sunrise', tint: 'var(--orange)', mod: 'plates', kw: 'warm-up warmup ramp own default scheme percent my own', when: c => c.workoutTweaks !== false },
   //// Neoffice — the store apps only (pageVisible 'live').
   { page: 'workout', title: 'Live widget', icon: 'layout', tint: 'var(--green)', kw: 'live activity live activities lock screen dynamic island notification live update widget buttons heart rate next exercise rest customise customize personalise personalize off not showing try', when: c => c.mobile },
   // The phone apps only: the help sheet of the live widget's page (components/LiveWidgetSettings.jsx).
@@ -185,7 +189,7 @@ export const SEARCH = [
   { page: 'workout', title: 'Next exercise when the rest ends', icon: 'chevronRight', tint: 'var(--teal)', kw: 'auto advance next exercise automatically rest ends over hands free move on cards focus', when: c => c.workoutTweaks !== false },
   { page: 'workout', title: 'Start button', icon: 'play', tint: 'var(--green)', kw: 'start button pick choose routine workout long press today plan which', opts: ['Today’s plan', 'Let me pick'], when: c => c.workoutTweaks !== false },
   { page: 'workout', title: 'Preview before starting', icon: 'list', tint: 'var(--blue)', kw: 'preview look first before start routine exercises weights confirm', when: c => c.workoutTweaks !== false },
-  { page: 'workout', title: 'Daily check-in', icon: 'moon', tint: 'var(--indigo)', mod: 'health', kw: 'check in checkin daily form readiness sleep energy soreness sore stress mood lighter deload tired how do you feel', when: c => c.workoutTweaks !== false },
+  { page: 'workout', title: 'Daily check-in', icon: 'moon', tint: 'var(--indigo)', mod: 'health', kw: 'check in checkin daily form readiness sleep energy soreness sore stress mood lighter deload tired how do you feel watch wrist', when: c => c.workoutTweaks !== false },
   //// Neoffice — our three-way weigh-in question in place of upstream's switch (views/Settings.jsx).
   { page: 'workout', title: 'Ask me to weigh in', icon: 'scale', tint: 'var(--green)', mod: 'body', kw: 'body weight weigh scale start weekly', opts: ['Never', 'Weekly', 'Each session'] },
   { page: 'workout', title: 'Keep screen awake', icon: 'phoneScreen', tint: 'var(--yellow)', kw: 'wake lock screen sleep display on', when: c => c.wakeOK || !c.mobile },
@@ -219,6 +223,7 @@ export const SEARCH = [
   { page: 'alerts', title: 'Vibrate', icon: 'vibrate', tint: 'var(--indigo)', kw: 'vibrate vibration haptic haptics buzz' },
   { page: 'alerts', title: 'Vibrate on silent too', icon: 'vibrate', tint: 'var(--indigo)', kw: 'alarm silent vibrate android', when: c => c.mobile && c.android && c.canVibrate && c.vibrate },
   { page: 'alerts', title: 'Flash the screen', icon: 'sun', tint: 'var(--yellow)', kw: 'flash light blink screen' },
+  { page: 'alerts', title: 'Light up the screen at rest end', icon: 'phoneScreen', tint: 'var(--yellow)', kw: 'wake screen lock locked light up display dark pocket battery rest end', when: c => c.android },
   { page: 'alerts', title: 'Spoken cues', icon: 'chat', tint: 'var(--teal)', kw: 'voice speak speech talk tts announce next set countdown read aloud audio' },
   { page: 'alerts', title: 'Voice', icon: 'chat', tint: 'var(--teal)', kw: 'voice voices speech style lines clips', when: c => c.spokenCues },
   // Timer alerts → Voice
@@ -298,7 +303,9 @@ export const SEARCH = [
   { page: 'look', title: 'Exercise drawings', icon: 'figureStrength', tint: 'var(--teal)', kw: 'figure male female woman man picture', opts: ['Male', 'Female'] },
   { page: 'look', title: 'Set up an NFC sticker', icon: 'nfc', tint: 'var(--blue)', mod: 'checkin', kw: 'nfc sticker tag tap check in start workout locker machine', when: c => !!c.nfc },
   { page: 'look', title: 'Body weight', icon: 'scale', tint: 'var(--green)', mod: 'body', kw: 'weight card home' },
+  { page: 'look', title: 'Customize', icon: 'layout', tint: 'var(--blue)', kw: 'customize customise arrange reorder order hide collapse fold cards tiles home stats layout personalize move' },
   { page: 'look', title: 'Recovery tips', icon: 'figureStrength', tint: 'var(--green)', mod: 'health', kw: 'recovery recovering rest muscle fatigue hint tip card home sore' },
+  { page: 'look', title: 'Body weight in my year', icon: 'scale', tint: 'var(--acc)', mod: 'motivation', kw: 'your year wrapped body weight weigh-in leave out undo recap' },
   { page: 'look', title: 'Week and month recap', icon: 'chart', tint: 'var(--purple)', mod: 'motivation', kw: 'recap summary weekly monthly report your week your month card home share' },
   { page: 'look', title: 'Weekly sets on Home', icon: 'figureStrength', tint: 'var(--teal)', kw: 'weekly sets muscle volume range home card line' },
   { page: 'look', title: 'Monthly challenges', icon: 'target', tint: 'var(--orange)', mod: 'motivation', kw: 'challenge challenges monthly month goal goals badge badges trophy motivation' },
@@ -362,6 +369,8 @@ export const SEARCH = [
   { page: 'about', title: 'Create your own exercise', icon: 'plusCircle', tint: 'var(--yellow)', kw: 'tutorial guide custom exercise own new help how to' },
   { page: 'about', title: 'Edit your data', icon: 'pencil', tint: 'var(--yellow)', kw: 'tutorial guide edit fix change workout weigh-in history correct help how to' },
   { page: 'about', title: 'Export & import', icon: 'folder', tint: 'var(--yellow)', kw: 'tutorial guide export import backup restore csv strong hevy sync help how to' },
+  //// Neoffice — upstream's « What’s new in this version » entry is left out (v1.4.6): the row is not offered (its notes describe the author's app, the watch among them), see Settings.jsx.
+  { page: 'about', title: 'Report a problem', icon: 'flag', tint: 'var(--red)', kw: 'bug issue report problem crash broken github feedback' },
   { page: 'about', title: 'Version', icon: 'info', tint: 'var(--grey)', kw: 'version about licence license source code open source' },
   { page: 'about', title: 'In Chrome: ⋮ menu → Add to Home screen', icon: 'share', tint: 'var(--blue)', kw: 'install app home screen tip pwa', when: c => c.installTip && c.androidWeb },
   { page: 'about', title: 'In Safari: Share → Add to Home Screen', icon: 'share', tint: 'var(--blue)', kw: 'install app home screen tip pwa', when: c => c.installTip && !c.androidWeb && !c.desktopWeb },

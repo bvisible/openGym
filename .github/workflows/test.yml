@@ -62,6 +62,11 @@ jobs:
         working-directory: frontend
       - run: npm test
         working-directory: frontend
+      # //// Neoffice — v1.4.6 added a strict type check of every .ts/.tsx file (docs/dev/TYPESCRIPT.md); the rest of
+      # //// upstream's rewritten step (coverage reports for its stats job) is not ours: our file runs `npm test` above.
+      - name: Type check
+        run: npm run typecheck
+        working-directory: frontend
       # A broken import or bad JSX fails the build long before any test covers it.
       - run: npm run build
         working-directory: frontend

@@ -210,6 +210,19 @@ et ne pousser qu'une fois les tests verts.
   chaque appui #930, chrono en pause). `vite.config.js` n'a plus qu'UNE clé `test` (deux clés : la seconde gagnait, ni l'URL de happy-dom ni
   `vitest.setup.js` ne s'appliquaient depuis la v1.4.4). Les consignes de 78 exercices et 19 descriptions réécrites en anglais sont retraduites (les
   `id` dont le texte anglais a changé se remettent dans un lot de `translation-batches.mjs` : celui-ci ne voit que les manques).
+- **La v1.4.6 (11.12, note `…/116-…`)** : 396 commits (plage sans aucun fichier de média, `up-v1.4.6-filtered` posé sur la base filtrée de la v1.4.5), 71 fichiers en conflit au départ, dont 8 supprimés chez nous.
+  Les trois failles que l'amont a publiées (GHSA-c84f-w7q3-jm72, GHSA-4wq8-fpv6-2c4r, GHSA-m248-q7m3-3283) étaient corrigées dès la v1.4.4 : leur code est dans notre arbre depuis la v1.4.5, rien n'a été défait.
+  **26 langues × 6 402 clés** (143 clés d'amont, 431 à nous) ; `ja` est neuve et nos 431 chaînes y sont de la traduction Haiku, jamais relue par un japonais ; les 143 clés françaises d'amont sont au vouvoiement ;
+  `pt-BR` : 4 402 surcharges et 2 000 clés héritées (empreinte du test recalculée par `node scripts/pt-br-inheritance-fingerprint.mjs`). **Pris chez l'amont** : « Personnaliser » de Stats (`PageLayout.jsx`,
+  `lib/page-layout.js`), la rampe d'échauffement personnelle, la saisie d'une séance passée, les listes qu'on déplace en les maintenant (`useListReorder`), `kcal` dans `doFinishWorkout`, le retrait d'un
+  changement gardé, la ligne de salle d'une séance, le contrôle de types (`npm run typecheck`, étape ajoutée à `test.yml`). **Gardé chez nous** : `lib/api.js` (+ `accessHeadersActive = () => false`, que `lib/cf-access.js`
+  d'amont importe), `plan-share.js` (plan par série `setPlan`, plus le pas `inc` numérique d'amont), `TabBarCentered` et `HomeToday` (`TabBar.jsx` et `Home.jsx` d'amont restent inutilisés : **« Personnaliser l'accueil »
+  n'est PAS offert**, `HomeToday` ne lit pas la disposition ; seul « Personnaliser Stats » l'est). **Laissé de côté, non livré** : la ligne « Nouveautés de cette version » (ses notes parlent de la montre), le badge
+  d'appareils de la séance (`LinkSign`), la ligne et le choix « Photos de progression » de Stats, l'appairage, l'accès Cloudflare, les lignes de mise à jour. **Niveaux** : « Ta rampe d'échauffement » rejoint les réglages fins
+  de Normal (`showsWorkoutTweaks`) ; la question de disposition du premier entraînement suit `showsLayoutChoice`, la poignée de déplacement d'un exercice suit `showsExerciseOrder`. **Changement visible pour tous, Simple
+  compris : « Prochain exercice quand le repos finit » est ACTIVÉ par défaut chez l'amont (#1149)** ; notre interrupteur reste au niveau Normal, le défaut s'applique partout (Cartes et Focus seulement).
+  **À refaire après chaque fusion** : `npm ci` dans `frontend` (un `node_modules` ancien n'a pas TypeScript 7), `npm test`, `npm run typecheck`, puis la copie du serveur
+  (`node scripts/export-club-names.mjs fr > ../neoffice_gym/neoffice_gym/data/exercise_names_fr.json`) : les noms 0316, 0576 et 0577 ont changé chez l'amont, et `club-names/fr.js` garde l'ancien nom de 0316.
 - **Les écrans, avant et après** (v1.4.5) : juste avant la fusion, un passage des parcours du club sur osiris (`neoffice_gym` `journeys/play.py --out /home/neoffice/journeys/gym/before-vX.Y.Z`) ; une fois la fusion tirée sur osiris, le même passage, puis comparer le texte de chaque écran (`steps[].pages[].text` des deux `report.json`) niveau par niveau. C'est ce qui a trouvé, à la v1.4.5, deux boutons de l'amont en trop au niveau Simple, que ni les tests ni le test du jargon ne voyaient.
 - Partout ailleurs : **leur code**, avec nos `////` réappliqués par-dessus.
 

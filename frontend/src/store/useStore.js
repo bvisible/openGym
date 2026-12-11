@@ -40,7 +40,8 @@ import { appBase } from '../lib/app-base.js'
 //// imported: linking a device to an account is its own server's sign-in, and on
 //// Neoffice signing in is Frappe's (see boot).
 import { loadRemote, chooseLocal, forgetRemote, connect, connectWithProvider, normalizeServerUrl, renewToken } from '../lib/remote.js'
-import { loadCfAccess } from '../lib/cf-access.js'
+//// Neoffice — v1.4.6 also calls reloadCfAccess from the store (the Access token read again when the app is active); upstream's OIDC return is not shipped here.
+import { loadCfAccess, reloadCfAccess } from '../lib/cf-access.js'
 import { loadCoachDevice, saveCoachDevice, coachDeviceSettings } from '../lib/coach-device.js'
 import { initCoachSchedule } from '../lib/coach-schedule.js'
 import { RTL_LANGS } from '../lib/i18n-core.js'
@@ -49,6 +50,7 @@ import { DEFAULT_TEMPLATE_ID } from '../lib/structuralBalanceTemplates.js'
 import { WC_DEFAULT } from '../lib/workout-controls.js'
 import { sanitizeAccent, NEW_ACCENT } from '../lib/accent.js'
 import { registerExerciseAliases } from '../lib/exercise-aliases.js'
+import { pushSupported, disablePush } from '../lib/push.js'
 
 const KEY = 'gym_state_v1'
 // Where the saved copy stands with the server: the revision it descends from, and its own `_ts`
@@ -486,6 +488,9 @@ export function freshState() {
   // The streak's freeze rule is asked once on Home (components/StreakRule.jsx). Only the ask is
   // set here, not a rule: a profile without S.streakRule counts as it always did (lib/streak-rule.js).
   s.streakRuleAsk = true
+  // The first workout asks once how it should look, one exercise per page or the whole list
+  // (components/LayoutPick.jsx). DEF has no mark: a profile from before never gets asked.
+  s.layoutAsk = true
   // The brand's green (1.4.5). DEF stays on the old green, so only a copy made here gets this.
   s.accent = NEW_ACCENT
   return s
@@ -528,6 +533,11 @@ export function restoredStateFor(local, remote, dirty = false) {
   if (local.active) next.active = local.active
   return next
 }
+
+// What moves a running workout (persist): it starts or ends, an exercise or a set comes or goes, a
+// set or one side of it is ticked. Weights, reps and the rest of what is typed are left out.
+const workoutShape = a => a ? JSON.stringify([a.id, a.start, (a.entries || []).map(e => [e.id,
+  (e.sets || []).map(x => [!!x.done, !!x.sides?.L?.done, !!x.sides?.R?.done])])]) : null
 
 export const useStore = create((set, get) => {
   let pushTm = null
@@ -903,11 +913,12 @@ export const useStore = create((set, get) => {
     }
     meta.set(S, { base, owed: owed || !saved || (!!joined && storedOwed()) })
     if (!saved) saveOwed(true)
-    // The running workout changed (a set ticked, a workout started or finished): on a phone it goes
-    // to the file at once rather than after the usual wait. localStorage alone is not enough there:
-    // the WebView writes it to disk on its own schedule, and an app killed within that moment (or
-    // iOS ending it in the background before the page's timers run again) lost the last set.
-    const workoutMoved = MOBILE && JSON.stringify(get()?.S?.active ?? null) !== JSON.stringify(S.active ?? null)
+    // The running workout moved (a set ticked, added or removed, a workout started or finished): on
+    // a phone it goes to the file at once rather than after the usual wait. localStorage alone is
+    // not enough there: the WebView writes it to disk on its own schedule, and an app killed within
+    // that moment (or iOS ending it in the background before the page's timers run again) lost the
+    // last set. A value typed into a set is not a move: it waits like any change (#1089).
+    const workoutMoved = MOBILE && workoutShape(get()?.S?.active) !== workoutShape(S.active)
     set({ S })
     // A copy that replaces the last one wholesale and keeps an older stamp — adopted from the
     // server — goes to the file at once. Until it does, the file holds the copy it replaced,
@@ -978,7 +989,9 @@ export const useStore = create((set, get) => {
   window.addEventListener('focus', () => checkRev())
   window.addEventListener('pageshow', e => { if (e.persisted) checkRev() })
   window.addEventListener('online', () => checkRev(true))   // also retries a push that failed offline
-  onAppActive(() => checkRev())
+  // Back in the app: a Cloudflare Access token the last start could not read (a locked iPhone that
+  // started the app in the background, #1529) is read again before the check goes out.
+  onAppActive(() => { reloadCfAccess().catch(() => false).then(() => checkRev()) })
   schedulePoll()
 
   // Both copies changed: keep both sides' entries, let the newer copy decide the rest
@@ -1036,6 +1049,7 @@ export const useStore = create((set, get) => {
   // Take the server's copy as this device's own, timestamp and all (see persist).
   const adopt = (next, rev) => { persist(next, false, false); writeSync(rev, next._ts, next._wid); markOwed(false) }
 
+  //// Neoffice — upstream v1.4.6 gzips the sync push for a server whose config says `gzip_body` (#1489); the club's Frappe server unzips nothing and never says it, so putState stays plain and this flag is not carried.
   const doPush = async (tok, attempt = 0) => {
     const S = get().S
     const { base } = metaOf()
@@ -1449,6 +1463,17 @@ export const useStore = create((set, get) => {
       ui.abandonWork?.()
       ui.stopRest?.()
     } catch { /* no timers to stop */ }
+  }
+  // A signed-out browser must stop getting the account's reminders and rest alerts. Web only (the
+  // phones have no service worker), skipped where notifications were never allowed, and a failure
+  // never holds up the sign-out (a row whose browser side did go is pruned on the server's next send).
+  const DROP_PUSH_WAIT_MS = 1500
+  const dropPush = async () => {
+    if (MOBILE || !pushSupported() || Notification.permission !== 'granted') return
+    // At most a moment's wait (review 1.4.6): offline, the service worker and the request could
+    // hold the sign-out for 8 s and the button looked dead. What has not finished by then goes on
+    // by itself; the server also drops a subscription it can no longer deliver to.
+    await Promise.race([disablePush().catch(() => {}), new Promise(r => setTimeout(r, DROP_PUSH_WAIT_MS))])
   }
 
   // Back on the server and account a forced sign-out or disconnect left: the kept changes are
@@ -2160,6 +2185,7 @@ export const useStore = create((set, get) => {
     // "Sync now": what is waiting goes, the server's copy is checked, and the answer is the
     // `sync` every screen reads — status 'ok' when the two agree.
     async syncNow() {
+      if (MOBILE) await reloadCfAccess().catch(() => false)   // #1529: Try again reads the Access token again first
       if (!get().user) { setSync({}); return get().sync }
       // Held for a sign-in's question: "Sync now" is asking it (again), and the sync follows.
       if (adoptHold) { await get().resumeAdoption(); if (adoptHold) return get().sync }
@@ -2198,6 +2224,16 @@ export const useStore = create((set, get) => {
     async keptState(server, uid) {
       const all = await readStashes()
       return all[stashKey(server, uid)]?.state || null
+    },
+    // The copy kept for one account thrown away, from Settings (#1269): for a server that is not
+    // coming back, where "added back when it connects" never happens. Its photos and videos go
+    // with the next clean-up (stashedMediaHashes no longer lists them). False if nothing went.
+    async dropKept(server, uid) {
+      const all = await readStashes()
+      const key = stashKey(server, uid)
+      if (!all[key]) return false
+      delete all[key]
+      return writeStashes(all)
     },
     // Every photo and video file the stashes refer to: they are kept on this device for as long
     // as the stash is (lib/media-sync.js localMediaGc, Reset everything).
@@ -2280,6 +2316,7 @@ export const useStore = create((set, get) => {
       //// the next request back 403 on a page that still looks signed in. To /gym, not to the
       //// desk's /login: the server renders the journal's own sign-in screen (views/SignIn.jsx),
       //// and a logout still owed is finished by that page's boot, which /login would never run.
+      await dropPush()   //// Neoffice — upstream v1.4.6 (review): the browser's push row goes first, while the session can still say which row is this browser's
       try { await logout() } catch (e) { if (!MOBILE) logoutOwed(true) }
       await clearLocalSession()
       if (!MOBILE && typeof window !== 'undefined') window.location.href = '/gym'
@@ -2544,7 +2581,7 @@ export const useStore = create((set, get) => {
         // same account merges it (adoptProfile). A later reload still says so while that copy
         // owes its account changes — the user is gone by then, the owner and the copy are not —
         // unless whoever is here chose to go on as a guest.
-        if (e.status === 401) {
+        if (e.status === 401 && e.code !== 'cf-access') {
           const kept = !!get().user || (!get().isGuest() && !!localStorage.getItem('gym_owner') && owes())
           get().setUser(null)
           if (kept) failed(e, { pending: owes() })

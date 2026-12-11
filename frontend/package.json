@@ -1,7 +1,7 @@
 {
   "name": "opengym-frontend",
   "private": true,
-  "version": "1.4.5",
+  "version": "1.4.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "npm run i18n && node scripts/check-imports.mjs && node scripts/check-undefined.mjs && node scripts/check-weighin-sheet.mjs && node scripts/check-icons.mjs && vitest run && npm run check:native-localizations",
     "test:watch": "vitest",
+    "typecheck": "tsc -p .",
     "test:fatigue-probe": "node scripts/fatigue-monotonic-probe.mjs",
     "i18n": "node scripts/check-locales.mjs && node scripts/check-source-strings.mjs --strict",
     "check:imports": "node scripts/check-imports.mjs",
@@ -45,6 +46,7 @@
     "globals": "^16.5.0",
     "happy-dom": "^21.0.4",
     "linkedom": "^0.18.13",
+    "typescript": "7.0.2",
     "vite": "^8.3.4",
     "vitest": "^4.1.12"
   },

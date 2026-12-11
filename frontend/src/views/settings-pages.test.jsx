@@ -322,6 +322,8 @@ describe('the search lands on a row', () => {
     'zepp: Install the watch app', // a link to the install guide
     'integrations: Strava', 'integrations: openNutrition', // brand names, not translated: the Integrations page's own words find them
     'live: Effort', // reads "Effort (RIR)" once effort is on; "Effort per set" answers the word
+    //// Neoffice — the season's own row (December, a phone with a motion sensor): it comes and goes with the date, so no search entry stands for it (upstream's test only passes outside December).
+    'themes: Shake for a snow globe',
     //// Neoffice — our Account page: the line shown while the club's session loads, and the account's own name.
     'account: Signing in…', 'account: Dana',
   ])
@@ -480,8 +482,8 @@ describe('the pages', () => {
   it('every old row has a home: the Workout page holds the warm-ups, rest, logging and the before/during rows', () => {
     mount('workout')
     expect([...host.querySelectorAll('.sect-t')].map(e => e.textContent)).toEqual(['Warm-ups', 'Rest', 'Logging', 'Before and during'])
-    //// Neoffice — our weigh-in question (the interval the member picks) in place of upstream's switch; no Live widget row on the web journal.
-    expect(titles()).toEqual(['Automatic warm-ups', 'Rest timer', 'Rest between warm-ups', 'Rest before the next exercise', 'Rest-pause rest', 'Effort per set', 'Shown under each exercise', 'Compare sets with last time', 'Record trophies', 'Cheer on a record', 'How close to a record', 'New exercises start with', 'Layout', 'Collapse completed exercises', 'Skip completed exercises', 'Next exercise when the rest ends', 'Start button', 'Preview before starting', 'Ask me to weigh in', 'Daily check-in', 'Keep screen awake', 'Exercise animations', 'Fine-tuning'])
+    //// Neoffice — our weigh-in question (the interval the member picks) in place of upstream's switch; no Live widget row on the web journal; v1.4.6's own warm-up ramp row follows the new-exercise defaults.
+    expect(titles()).toEqual(['Automatic warm-ups', 'Rest timer', 'Rest between warm-ups', 'Rest before the next exercise', 'Rest-pause rest', 'Effort per set', 'Shown under each exercise', 'Compare sets with last time', 'Record trophies', 'Cheer on a record', 'How close to a record', 'New exercises start with', 'Your warm-up ramp', 'Layout', 'Collapse completed exercises', 'Skip completed exercises', 'Next exercise when the rest ends', 'Start button', 'Preview before starting', 'Ask me to weigh in', 'Daily check-in', 'Keep screen awake', 'Exercise animations', 'Fine-tuning'])
     // QA 10-05: the "screen stays on" line is the awake row's own subtitle, not a section footer
     // that read as if it explained the animations above it.
     expect(rowTitled('Keep screen awake').querySelector('.lrow-s').textContent).toMatch(/^The screen stays on/)
@@ -490,6 +492,27 @@ describe('the pages', () => {
     mount('advanced')
     expect(titles()).toEqual(['Default progression', 'Deload weeks', 'Suggest a deload when I need one', 'Planned sessions start from', 'Last time means', 'Keep timing after target', 'Timed holds start by themselves', 'Weight and reps buttons',
       'Drop and burst shortcuts on every set', 'Swipe actions', 'Exercise chips at the top', 'Muscle map at the top', 'Superset buttons in the exercise header', 'Move, swap and remove buttons below the exercise'])
+  })
+
+  it('#1535: "Ask on the watch too" sits under the daily check-in on the phones, on until switched off', () => {
+    mocks.MOBILE = true
+    mount('workout')
+    expect(rowTitled('Ask on the watch too')).toBeUndefined()
+    mocks.S.dailyForm = true
+    mount('workout')
+    const t = titles()
+    expect(t[t.indexOf('Daily check-in') + 1]).toBe('Ask on the watch too')
+    const sw = rowTitled('Ask on the watch too').querySelector('[role="switch"]')
+    expect(sw.getAttribute('aria-checked')).toBe('true')
+    act(() => sw.click())
+    expect(mocks.S.dailyFormWatch).toBe(false)
+    mount('workout')
+    act(() => rowTitled('Ask on the watch too').querySelector('[role="switch"]').click())
+    expect('dailyFormWatch' in mocks.S).toBe(false)
+    // the web app has no watch to ask on
+    mocks.MOBILE = false
+    mount('workout')
+    expect(rowTitled('Ask on the watch too')).toBeUndefined()
   })
 
   it('Default progression shows linear on an older profile and writes S.progDefault', () => {

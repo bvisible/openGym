@@ -360,6 +360,8 @@ export const resumeRenewal = () => api(M.resumeRenewal, { method: 'POST', body: 
 //// merge — the same choice already made for push (`pushSupported()` is false).
 export function setRemoteAuth() { /* no remote server here */ }
 export function setAccessHeaders() { /* no Cloudflare Access token here: lib/cf-access.js sets it for a paired phone only */ }
+//// Neoffice — v1.4.6's lib/cf-access.js asks whether a token is active; none ever is here (see above).
+export const accessHeadersActive = () => false
 //// Neoffice — upstream v1.4.2 adds `remoteAuth` (the paired server and what a request to it carries, handed to the phone's background
 //// check, lib/nudge-check.js). The journal is a page of the club instance and is never paired: no remote auth, so null.
 export const remoteAuth = () => null
