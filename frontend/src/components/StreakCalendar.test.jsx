@@ -83,7 +83,11 @@ describe('the calendar explains the streak', () => {
 
 describe('missed and moved planned days', () => {
   // Two weeks back: Push planned Mon and Wed, trained Mon, Wed missed; Thu was moved Push, trained.
-  const mon = plus(thisWeek, -14)
+  //// Neoffice — two weeks back can straddle two months (Mon 30 Nov, Wed 2 Dec): the calendar opens on Monday's
+  //// month, Wed and Thu are not in it and the day found by its number is another one (red all the week of
+  //// 14.12.2026 in UTC and UTC+14, Weekly audit). Three weeks back then, where the four days share a month.
+  //// To drop if upstream does.
+  const mon = plus(thisWeek, plus(thisWeek, -14).slice(0, 7) === plus(thisWeek, -11).slice(0, 7) ? -14 : -21)
   const planState = () => ({ ...seeded(), routines: [{ id: 'r1', name: 'Push', ex: [] }], week: { 1: ['r1'], 3: ['r1'] },
     dayPlan: { [plus(mon, 3)]: 'r1' },
     workouts: [...seeded().workouts, { id: 'p1', d: mon, start: 1, end: 2, name: 'Push', routineId: 'r1', entries: [] }, { id: 'p2', d: plus(mon, 3), start: 3, end: 4, name: 'Push', routineId: 'r1', entries: [] }] })
