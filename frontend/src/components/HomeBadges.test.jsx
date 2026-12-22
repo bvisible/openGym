@@ -19,7 +19,7 @@ vi.mock('../lib/i18n.js', () => ({
   tn: (one, other, n, ...rest) => [n, ...rest].reduce((out, v, i) => out.replaceAll('{' + i + '}', v), n === 1 ? one : other),
   dateLocale: () => 'en-GB',
 }))
-vi.mock('../lib/format.js', () => ({ fmtNum: n => String(Math.round(n * 10) / 10) }))
+vi.mock('../lib/format.ts', () => ({ fmtNum: n => String(Math.round(n * 10) / 10) }))
 vi.mock('./Icon.jsx', () => ({ default: ({ name }) => React.createElement('i', { 'data-icon': name }) }))
 
 import HomeBadges from './HomeBadges.jsx'

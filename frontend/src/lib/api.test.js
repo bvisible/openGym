@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { deviceOf, signIn, webauthnOK, bio, BIO } from './api.js'   //// Neoffice — what our api.js exports: no passkeys, no passkeyError, no api() of upstream's
-import { _setLangState } from './i18n-core.js'
+import { _setLangState } from './i18n-core.ts'
 
 const originalPublicKeyCredential = window.PublicKeyCredential
 const originalCredentials = navigator.credentials

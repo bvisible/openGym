@@ -14,9 +14,9 @@
 ////     exerciseNameSearchText(), which is where the English name earns its keep.
 
 import { describe, it, expect, afterAll } from 'vitest'
-import { EXERCISE_NAME_LANGS, _setLangState, exerciseNameFor, exerciseNameSearchText } from './i18n-core.js'
+import { EXERCISE_NAME_LANGS, _setLangState, exerciseNameFor, exerciseNameSearchText } from './i18n-core.ts'
 import { setLang } from './i18n.js'
-import { EXIDX, CATALOGUE, applyClubMedia, imgSrc, gifSrc, matchExercise } from './exercises.js'
+import { EXIDX, CATALOGUE, applyClubMedia, imgSrc, gifSrc, matchExercise } from './exercises.ts'
 import V13_IDS from './catalogue-v13-ids.json' with { type: 'json' }
 import upstreamFr from '../exercise-names/fr.js'
 import clubFr from '../club-names/fr.js'

@@ -13,7 +13,7 @@
 // Boot data injected by neoffice_gym/www/gym.py — the page hands us who we are
 // and the CSRF token, so the app never has to ask for either.
 //// Neoffice — for the one message api() writes itself (an answer that is not the server's).
-import { t } from './i18n-core.js'
+import { t } from './i18n-core.ts'
 
 export const BOOT = (typeof window !== 'undefined' && window.gym_boot) || {}
 

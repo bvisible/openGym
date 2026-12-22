@@ -4,7 +4,7 @@
 //// Neoffice — the catalogue's media is served by Frappe under /assets/opengym/media/ (lib/exercises.js IMG_BASE), not upstream's relative
 //// exercise-media/: the checks below look at the folder (`still/`) and the file, whatever sits in front of them.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { EXIDX } from './exercises.js'
+import { EXIDX } from './exercises.ts'
 import {
   printPictureSource, loadPrintPictures, printedExerciseIds, isPrintPicture, PLACEHOLDER_PICTURE,
   PRINT_PICTURE_MAX_PX, readPrintPictures, writePrintPictures, PRINT_PICTURES_KEY,
@@ -44,7 +44,7 @@ describe('printPictureSource', () => {
     vi.stubEnv('VITE_CLIP_EXT', 'webp')
     vi.doMock('./mobile.js', async orig => ({ ...await orig(), MOBILE: true }))
     const pics = await import('./print-pictures.js')
-    const { gifSrc, EXIDX: idx } = await import('./exercises.js')
+    const { gifSrc, EXIDX: idx } = await import('./exercises.ts')
     const src = pics.printPictureSource(S, '0025', idx)
     expect(src.url).toMatch(/(^|\/)still\//)
     expect(gifSrc(idx['0025'])).toMatch(/clip\/.*\.webp$/)   // the animation path the app shows is another file

@@ -32,8 +32,8 @@
 //// train the same muscle, and a barbell row and a barbell curl share equipment
 //// and nothing else.
 
-import { EXIDX } from './exercises.js'
-import { lastEntryFor } from './history.js'
+import { EXIDX } from './exercises.ts'
+import { lastEntryFor } from './history.ts'
 
 /** Round down to something you can actually load on the bar or find on the rack.
  *

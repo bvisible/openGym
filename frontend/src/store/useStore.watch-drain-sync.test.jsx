@@ -27,8 +27,8 @@ vi.mock('../sheets.jsx', () => ({ askAddDeviceData: async () => false }))
 
 //// Neoffice — `api` is the hoisted double above.
 import { DEF, useStore } from './useStore.js'
-import { stampWorkout } from '../lib/sync-merge.js'
-import { applyEvents, bindWatchActions, bindWatchAppActions, patchSetIn, _resetWatchSync } from '../lib/watch-sync.js'
+import { stampWorkout } from '../lib/sync-merge.ts'
+import { applyEvents, bindWatchActions, bindWatchAppActions, patchSetIn, _resetWatchSync } from '../lib/watch-sync.ts'
 
 const clone = v => JSON.parse(JSON.stringify(v))
 const A = { id: 'acct-a', name: 'anna' }

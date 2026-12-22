@@ -17,7 +17,7 @@ import { myBadges } from '../lib/api.js'
 import { t } from '../lib/i18n.js'
 //// Neoffice — levels: a badge may have bronze, silver and gold (lib/badge-tiers.js); the tile shows the level held and the way to the next.
 import { tierState, medalName, nextLine, fmtMoney, historyLines } from '../lib/badge-tiers.js'
-import { fmtDate } from '../lib/format.js'
+import { fmtDate } from '../lib/format.ts'
 import Icon from './Icon.jsx'
 
 export default function Badges() {

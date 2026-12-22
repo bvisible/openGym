@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDate } from '../lib/format.js'
+import { DAYN, DAYS, weekOrder, weekStartOf, uid, exCount, routineCount, todayISO, fmtDate } from '../lib/format.ts'
 import { t } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
 import {
@@ -16,7 +16,7 @@ import { showsPlanTools } from '../lib/level-visibility.js'
 import { SeasonDeco } from '../components/Seasonal.jsx'
 import { Button, Row, Section, Segmented } from '../components/ui.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
-import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.js'
+import { copyRoutine, deleteRoutine, restoreRoutine, routineSnapshot } from '../lib/routines.ts'
 import MiniBodyMap from '../components/MiniBodyMap.jsx'
 import { workoutControls } from '../lib/workout-controls.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
@@ -27,10 +27,11 @@ import { cycleWeekOf } from '../lib/coach-program.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { coachAvailable } from '../lib/coach.js'
-import { queueOf, queueView } from '../lib/queue.js'
+import { queueOf, queueView, loopIds } from '../lib/queue.ts'
+import { dayPick, setDayPick } from '../lib/day-pick.ts'
 import { deriveSessionName } from '../lib/session-merge.js'
 import { programmeChip } from '../lib/programmes.js'
-import { markUndone, undoMarks } from '../lib/sync-merge.js'
+import { markUndone, undoMarks } from '../lib/sync-merge.ts'
 import {
   scheduleModeOf, queueRecovery, rotationIds, saveRotation, startNewPass, startPass, stopPass,
   chooseRotation, chooseFixedWeek, sequenceOf, isSimpleSequence, segmentAt, REST,
@@ -89,7 +90,7 @@ export function takeOutOfLoop(idOrAt, setSeq, seq, label) {
   if (at < 0 || at >= seq.length) return false
   const id = seq[at]
   const before = useStore.getState().S
-  const snap = structuredClone({ rotation: before.rotation ?? null, queue: before.queue ?? null, dayPlan: before.dayPlan ?? {} })
+  const snap = structuredClone({ rotation: before.rotation ?? null, queue: before.queue ?? null, dayPlan: before.dayPlan ?? {}, dayPlanIds: before.dayPlanIds ?? {} })
   setSeq(seq.filter((x, i) => i !== at))
   const after = useStore.getState().S
   const mark = loopMark(after)
@@ -111,6 +112,11 @@ export function undoTakeOut({ id, at, label, snap, mark, marks }) {
       s.queue = snap.queue
       const pins = Object.entries(snap.dayPlan).filter(([iso]) => s.dayPlan?.[iso] == null)
       if (pins.length) s.dayPlan = { ...(s.dayPlan || {}), ...Object.fromEntries(pins) }
+      // A combined date (lib/day-pick.ts) gets its whole pick back, where it still holds the rest of it.
+      for (const iso of Object.keys(snap.dayPlan)) {
+        const was = dayPick(snap, iso)
+        if (was.length > 1 && (s.dayPlan?.[iso] === was[0] || JSON.stringify(dayPick(s, iso)) === JSON.stringify(was.filter(x => x !== id)))) setDayPick(s, iso, was)
+      }
       // Put back exactly: a reorder another device made before it saw the removal still wins.
       if (marks) markUndone(s, marks)
       return
@@ -561,7 +567,9 @@ function Routines({ S, update, nav, mayEdit = true }) {
   }
   // The weekdays a routine is on, short, in the order the week runs.
   const order = weekOrder(weekStartOf(S))
-  const daysOf = id => order.filter(d => [].concat(S.week[d] || []).includes(id)).map(d => t(DAYS[d]))
+  // None for a routine in the running loop: the loop says when it is trained (#1913).
+  const loop = loopIds(S)
+  const daysOf = id => loop.has(id) ? [] : order.filter(d => [].concat(S.week[d] || []).includes(id)).map(d => t(DAYS[d]))
   //// Neoffice — and the coach's program it came from, when it did: two programs followed at once can
   //// both carry a « Full body ».
   //// Neoffice — (v1.4.5) a trainer's name (upstream's trainers, not served here) follows; v1.4.6 shows the folder as a header while editing, so it is no longer repeated here.

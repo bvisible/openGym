@@ -5,11 +5,11 @@
 //// 4 × 8 · 80 kg ». The member chooses what appears (31.08: « nobody publishes a number they did not mean to publish »); the
 //// numbers read exactly as the history reads them, because each line is built from the history's own set labels (lib/history.js
 //// setLabel), never recomputed.
-import { sessionSections, workoutVolume, workoutDuration, workoutDay, doneUnits, setLabel, modeOf } from '../history.js'
-import { EXIDX } from '../exercises.js'
-import { hasCompletedWork, isWarmupRow } from '../workout-model.js'
-import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from '../format.js'
-import { t, tn, exerciseNameClass } from '../i18n-core.js'
+import { sessionSections, workoutVolume, workoutDuration, workoutDay, doneUnits, setLabel, modeOf } from '../history.ts'
+import { EXIDX } from '../exercises.ts'
+import { hasCompletedWork, isWarmupRow } from '../workout-model.ts'
+import { fmtDate, fmtDur, fmtNum, fmtVol, capWords } from '../format.ts'
+import { t, tn, exerciseNameClass } from '../i18n-core.ts'
 
 /** What a member can put on the picture, in the order the sheet lists them. */
 export const PICKS = Object.freeze(['duration', 'sets', 'volume', 'exercises', 'weights', 'records'])

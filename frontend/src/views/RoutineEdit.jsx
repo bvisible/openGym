@@ -5,12 +5,12 @@ import { useStore } from '../store/useStore.js'
 //// Neoffice — level helpers from lib/level.js, not the store: upstream's view tests mock the store.
 import { isSimple } from '../lib/level.js'
 import { useUI } from '../store/useUI.js'
-import { exOr } from '../lib/exercises.js'
+import { exOr } from '../lib/exercises.ts'
 import { activeProfile, exAvailable } from '../lib/equipment.js'
-import { uid, exerciseNameText } from '../lib/format.js'
+import { uid, exerciseNameText } from '../lib/format.ts'
 import { t, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { nameIn, said } from '../lib/a11y-name.js'
-import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.js'
+import { supersetUnits, moveRoutineEntry, cleanupSg, exLine, pickedExerciseConfig } from '../lib/history.ts'
 import { Thumb } from '../components/Media.jsx'
 //// Neoffice — exerciseDetailSheet: what a row opens when the club writes the member's plan (see mayEdit).
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet, exerciseDetailSheet, supersetSheet, printPlanSheet } from '../sheets.jsx'
@@ -25,14 +25,16 @@ import { shareRoutineSheet } from '../components/RoutineShare.jsx'
 import SwipeRow from '../components/SwipeRow.jsx'
 import { RoutineFolderRow } from '../components/RoutineFolder.jsx'
 import { workoutControls } from '../lib/workout-controls.js'
-import { copyRoutine, deleteRoutine, replaceSlotExercise } from '../lib/routines.js'
-import { markEntryUndone } from '../lib/sync-merge.js'
+import { copyRoutine, deleteRoutine, replaceSlotExercise } from '../lib/routines.ts'
+import { markEntryUndone } from '../lib/sync-merge.ts'
 import { speedUnitOf } from '../lib/speed.js'
-import { POLICIES_FOR, POLICY_NAME, POLICY_DESC, profileRule } from '../lib/progression.js'
+import { ROUTINE_POLICIES, POLICY_NAME, POLICY_DESC, profileRule, tmAtFor } from '../lib/progression.ts'
+import { mergeSlotEdit, EDITOR_KEYS } from '../lib/slot-edit.ts'
+import { ROUTINE_NOTE_MAX, routineNoteOf, setRoutineNote } from '../lib/routine-note.ts'
 import BodyMap from '../components/BodyMap.jsx'
-import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
+import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.ts'
 //// Neoffice — what the detail level shows (Simple / Normal / Complete); see lib/level-visibility.js.
-import { showsRoutineSupersetLink, showsProgressionControls, showsMuscleInfo, showsPlanTools, showsRoutineTypeControl } from '../lib/level-visibility.js'
+import { showsRoutineSupersetLink, showsProgressionControls, showsMuscleInfo, showsPlanTools, showsRoutineTypeControl, showsRoutineNote } from '../lib/level-visibility.js'
 import { viewTarget, exUnitOf } from '../lib/ex-unit.js'
 import { HOLD_MS, SLOP, FLIP_MS, SLIDE_MS, EASE } from '../lib/use-list-reorder.js'
 import { vibrate } from '../lib/sound.js'
@@ -43,6 +45,8 @@ export const ROUTINE_LONG_PRESS_MS = HOLD_MS
 export const ROUTINE_DRAG_SLOP = SLOP
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
+// A replacement opened from the old slot keeps its superset as the slot is now (keepGroup), not as it was.
+const SLOT_AND_GROUP_KEYS = [...EDITOR_KEYS, 'sg', 'sgName', 'sgRest', 'sgCircuit']
 
 // Slots are defined after removing the source unit, so a grouped run can never be split.
 export function reorderRoutineUnit(exercises, sourceIndex, targetSlot) {
@@ -426,12 +430,19 @@ export default function RoutineEdit() {
   // once; tapping the row opens the new exercise's settings at those numbers first, the way the
   // add flow does. One pick and the picker closes — it is a chooser here, not a stack you keep
   // adding from. A slot that is no longer the exercise the sheet was opened on is left alone.
+  const keepGroup = slot => (slot.sg ? {
+    sg: slot.sg,
+    ...(slot.sgName ? { sgName: slot.sgName } : {}),
+    ...(slot.sgRest ? { sgRest: slot.sgRest } : {}),
+    ...(slot.sgGap ? { sgGap: slot.sgGap } : {}),
+    ...(slot.sgCircuit ? { sgCircuit: slot.sgCircuit } : {}),
+  } : {})
   const replace = i => {
     const openedOn = r.ex[i]?.id
     const commit = (ex, fn) => {
       picker.close()
       let done = false
-      edit(x => { if (x[i] && x[i].id === openedOn) { x[i] = fn(x[i]); done = true } })
+      edit(x => { if (x[i] && x[i].id === openedOn) { x[i] = fn(x[i]); cleanupSg(x); done = true } })
       if (done) toast(t('Replaced with “{0}”', exerciseNameText(ex)))
     }
     const picker = exercisePicker((ex, quick) => {
@@ -445,7 +456,7 @@ export default function RoutineEdit() {
       if (quick && ex.id === openedOn) { picker.close(); return }
       if (quick) { commit(ex, current => replaceSlotExercise(current, ex.id, live, id)); return }
       const next = replaceSlotExercise(slot, ex.id, live, id)
-      exConfigSheet(ex, next, cfg => commit(ex, current => ({ id: ex.id, sg: current.sg, ...cfg })), null, r, null, null, t('Replace'), { backups: true })
+      exConfigSheet(ex, next, cfg => commit(ex, current => ({ ...mergeSlotEdit(next, cfg, SLOT_AND_GROUP_KEYS), id: ex.id, ...keepGroup(current) })), null, r, null, null, t('Replace'), { backups: true })
     }, { title: t('Replace exercise'), like: openedOn, backups: r.ex[i]?.subs })
   }
   // This routine on paper (#282): the print step (sheets.jsx printPlanSheet, "With pictures"
@@ -486,7 +497,8 @@ export default function RoutineEdit() {
   // Name, rest and how the group runs (lib/circuit.js). A circuit's stations get one row per round,
   // so the session opens with the right number of sets to fill in.
   const saveGroup = (sg, meta) => edit(ex => {
-    setSupersetMeta(ex, sg, meta)
+    // A circuit times its own stations: the superset's rest between members (#1656) goes.
+    setSupersetMeta(ex, sg, meta.circuit ? { ...meta, gap: 0 } : meta)
     setCircuit(ex, sg, meta.circuit)
     if (meta.circuit) {
       const members = ex.filter(e => e.sg === sg)
@@ -528,7 +540,7 @@ export default function RoutineEdit() {
   //// does not know is no progression. The row showed such a value raw (« none », written by the
   //// club's server for its sample program) over the description of linear progression.
   //// Neoffice — what a routine with no rule of its own applies is the club's default (S.perms.autoProgression, lib/progression.js).
-  const policy = r.prog ? (POLICIES_FOR.reps.includes(r.prog) ? r.prog : 'off') : profileRule(S)
+  const policy = r.prog ? (ROUTINE_POLICIES.includes(r.prog) ? r.prog : 'off') : profileRule(S)
   //// Neoffice — the routine's progression rule and its « Deload routine » row are the progression section: from the Normal level up, kept once the routine has a rule or is a deload routine.
   const showProg = showsProgressionControls(S, r)
 
@@ -559,13 +571,21 @@ export default function RoutineEdit() {
       <div className="small muted">{t('Your coach writes your plan. You can train it and log your sets — the routines themselves are theirs to change.')}</div>
     </div>}
 
+    {/* A note for the whole routine (#1742, lib/routine-note.ts): shown at the top of its workouts. */}
+    {/* //// Neoffice — written from the Normal level (showsRoutineNote: kept at Simple once there is one), and only read when the club writes the plan. */}
+    {mayEdit
+      ? showsRoutineNote(S, r) && <textarea className="input routine-note" data-routine-note rows={2} maxLength={ROUTINE_NOTE_MAX} aria-label={t('Routine note')}
+        placeholder={t('How to run this routine. Shown at the top of the workout.')} defaultValue={routineNoteOf(r)}
+        onChange={e => update(s => { setRoutineNote(s.routines.find(x => x.id === id), e.target.value) })} />
+      : routineNoteOf(r) && <div className="card small" data-routine-note style={{ marginBottom: 14, whiteSpace: 'pre-line' }}>{routineNoteOf(r)}</div>}
+
     {showProg && <>
       <div className="sect-b" style={{ marginBottom: 16 }}>
         {/* //// Neoffice — the rule as the engine reads it (`policy`), and as text when the club writes the plan. */}
         {mayEdit
           ? <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
             value={policy} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
-            options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
+            options={ROUTINE_POLICIES.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
           : <Row icon="chartLine" title={t('Progression')} value={t(POLICY_NAME[policy])} />}
         {/* Two controls that read alike and are not (issue #294). Progression picks how this
             routine's own targets move, and "No automatic progression" keeps them where they are.
@@ -642,8 +662,8 @@ export default function RoutineEdit() {
       // (.tap-main, card dismiss pass), with the rail's buttons above it, so pressing Move up
       // neither opens the sheet nor fills the row. The long press treats it as the row
       // (data-row-open, useRoutineReorder).
-          //// Neoffice — read-only (mayEdit): the row opens the exercise itself, not its settings in this routine.
-      const openEx = () => mayEdit ? exConfigSheet(ex, e, cfg => edit(x => { x[i] = { id: x[i].id, sg: x[i].sg, ...(x[i].sg ? { sgName: x[i].sgName, sgRest: x[i].sgRest, ...(x[i].sgCircuit ? { sgCircuit: x[i].sgCircuit } : {}) } : {}), ...cfg }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true }) : exerciseDetailSheet(ex)
+      //// Neoffice — read-only (mayEdit): the row opens the exercise itself, not its settings in this routine.
+      const openEx = () => mayEdit ? exConfigSheet(ex, e, cfg => edit(x => { x[i] = { ...mergeSlotEdit(x[i], cfg), id: x[i].id }; cleanupSg(x) }), removeHere, r, null, () => replace(i), undefined, { backups: true }) : exerciseDetailSheet(ex)
       const item = <div className={'item tap-host' + (inSS.has(i) ? ' in-ss' : '')}>
           {/* Shown on pointer devices only (index.css .routine-grip); the Move buttons and the
               long press stay the way in for a keyboard and a finger. */}
@@ -651,7 +671,7 @@ export default function RoutineEdit() {
           {mayEdit && <span className="routine-grip" data-drag-handle aria-hidden="true" title={t('Reorder exercises')}><Icon name="grip" /></span>}
           {ssPos.has(i) && <span className="ss-pos" aria-label={t('Superset position {0}', ssPos.get(i))}>{ssPos.get(i)}</span>}
           <Thumb ex={ex} />
-          <button type="button" className="grow item-open tap-main" data-row-open aria-haspopup="dialog" onClick={openEx}><span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span><span className="ss">{exLine(viewTarget(S, e.id, e), exUnitOf(S, e.id), speedUnitOf(S))}</span>
+          <button type="button" className="grow item-open tap-main" data-row-open aria-haspopup="dialog" onClick={openEx}><span className={`tt ${exerciseNameClass(ex)}`}>{exerciseNameFor(ex)}</span><span className="ss">{exLine(viewTarget(S, e.id, e), exUnitOf(S, e.id), speedUnitOf(S), tmAtFor(S, e, r))}</span>
             {e.note && <span className="small dim" style={{ marginTop: 2 }}>{e.note}</span>}</button>
           {noEquip && <span className="tag" style={{ color: 'var(--orange-ink)', borderColor: 'var(--orange)' }} title={t('Needs {0}, which isn’t in your active profile', t(ex.eq))}><Icon name="warning" /></span>}
           {/* //// Neoffice — the link and the arrows, drawn only when the member may edit (mayEdit). */}
@@ -679,6 +699,7 @@ export default function RoutineEdit() {
               const circ = circuitOf(r.ex, unitOf.get(i))
               return circ ? <><Icon name="stopwatch" /><span className="ss-label-name">{meta.name ? `${meta.name} · ${circuitLine(circ)}` : circuitLine(circ)}</span></>
                 : <><Icon name="link" /><span className="ss-label-name">{meta.name || t('Superset')}</span>
+                  {meta.gap > 0 && <span className="dim">· {t('{0} between exercises', fmtRest(meta.gap))}</span>}
                   {meta.rest > 0 && <span className="dim">· {t('{0} rest after each round', fmtRest(meta.rest))}</span>}</>
             })()}
             <Icon name="pencil" />

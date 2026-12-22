@@ -14,7 +14,7 @@
 import { BOOT } from './api.js'
 import { NORA_CHAT_PATH, unwrap, frappeError, noraFetch } from './coach-nora.js'
 import { t, getLang, exerciseNameFor } from './i18n.js'
-import { MUSCLE_NAME } from './muscles.js'
+import { MUSCLE_NAME } from './muscles.ts'
 
 //: What the club lets the Coach do. Absent — an older server, the demo, a
 //: mobile build — reads as ALLOWED: the club's answer is what removes

@@ -6,7 +6,7 @@
 ////   2. but the merge keeps the DEVICE's `perms` whenever its `_ts` is not older than the server's — and after a push it never is — so a
 ////      pull's merge now takes the server-owned keys (`perms`, `club`, `clubPicks`) from the server's document (takeServerOwned).
 import { describe, expect, it } from 'vitest'
-import { mergeStates, takeServerOwned, SERVER_OWNED_KEYS } from './sync-merge.js'
+import { mergeStates, takeServerOwned, SERVER_OWNED_KEYS } from './sync-merge.ts'
 
 const state = (ts, extra = {}) => ({ unit: 'kg', workouts: [], routines: [], _ts: ts, ...extra })
 const OLD = { defaultLevel: 'full', editPlan: true }

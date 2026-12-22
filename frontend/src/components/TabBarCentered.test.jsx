@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TabBar from './TabBarCentered.jsx'
 import { DEF, useStore } from '../store/useStore.js'
+import { todayISO } from '../lib/format.ts'
 
 const where = vi.hoisted(() => ({ loc: { pathname: '/home' } }))
 vi.mock('react-router-dom', () => ({
@@ -123,6 +124,22 @@ describe('the tab icons and labels', () => {
     const kids = [...bar.children]
     expect(kids.map(k => k.className)).toEqual(['tab-side', 'start', 'tab-side'])
     act(() => { useStore.getState().update(s => { delete s.level }, false) })
+  })
+
+  //// Neoffice — upstream v1.4.7 (lib/today-done.js), mirrored in our bar: the day's session is logged, Start asks instead of beginning it again.
+  it('asks what to train once the day’s plan is done, and starts the plan until then', () => {
+    const today = todayISO(), day = new Date(today + 'T12:00:00').getDay()
+    const onStart = vi.fn(), onPick = vi.fn()
+    act(() => { useStore.getState().update(s => { s.routines = [{ id: 'r1', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 8 }] }]; s.week = { [day]: ['r1'] }; s.workouts = [] }, false) })
+    act(() => { root.render(<TabBar onStart={onStart} onPick={onPick} />) })
+    act(() => { document.querySelector('.start').click() })
+    expect(onStart).toHaveBeenCalledWith(['r1'])
+    expect(onPick).not.toHaveBeenCalled()
+    act(() => { useStore.getState().update(s => { s.workouts = [{ id: 'w1', d: today, routineIds: ['r1'], entries: [] }] }, false) })
+    act(() => { document.querySelector('.start').click() })
+    expect(onStart).toHaveBeenCalledTimes(1)
+    expect(onPick).toHaveBeenCalledTimes(1)
+    act(() => { useStore.getState().update(s => { s.routines = []; s.week = {}; s.workouts = [] }, false) })
   })
 
   it('shows a minimized session’s running time, still named Resume', () => {

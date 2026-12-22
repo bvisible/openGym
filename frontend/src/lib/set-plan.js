@@ -52,6 +52,8 @@ export function cleanSetPlan(raw, { perSide = false } = {}) {
  * The plan an exercise config carries, or null. Null for what a plan cannot be: a timed or
  * cardio set, a rest-pause exercise (it trains as exactly two rows whatever `sets` says), a list
  * that is not valid, and one that disagrees with `sets` / `reps` (see the header).
+ * @param {any} cfg
+ * @returns {{ r: number, w?: number }[] | null}
  */
 export function setPlanOf(cfg) {
   if (!cfg || !Array.isArray(cfg.setPlan) || !cfg.setPlan.length) return null
@@ -152,6 +154,8 @@ export function unloadSetPlan(c) {
  * « 6 · 8 · 10 · 6 · 8 », then « @ 60 kg » — or « @ 40 · 45 · 50 kg » when sets carry their own
  * load, a dash for a set with none. `fmt` is the app's number formatter, passed in so this file
  * imports nothing.
+ * @param {{ r: number, w?: number }[]} plan
+ * @param {{ weight?: number | null, bodyweight?: boolean, unit?: string, fmt?: (n: number) => string }} [options]
  */
 export function setPlanLine(plan, { weight = 0, bodyweight = false, unit = 'kg', fmt = String } = {}) {
   const reps = plan.map(p => p.r).join(' · ')

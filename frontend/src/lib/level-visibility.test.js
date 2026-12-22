@@ -17,6 +17,7 @@ import {
   showsSetPlanControl, showsPerSideControl, showsPlateLoading, showsProgressionControls,
   showsWarmupRestRow, showsBackupsRow, showsBodyweightSwitch, showsBodyweightExtras, showsMuscleInfo, showsExerciseChips, showsPlanTools,
   showsSeasonalThemes, showsReports, showsHomeExtras,
+  showsTrainingMaxRules, showsRepHold, showsSupersetGap, showsRoutineNote, showsExerciseCopy, showsKeyLifts, showsOneRmSpread, showsHoldEffort,
 } from './level-visibility.js'
 
 const FULL = { level: 'full' }
@@ -311,3 +312,25 @@ describe('simple level, 30.10 — one screen, one job', () => {
   })
 })
 
+//// 22.12 — what upstream's v1.4.7 brought, ranged on the three levels. A control an exercise, a routine or a profile already uses never goes.
+describe('v1.4.7 on the three levels', () => {
+  it('a duplicate, a routine note, the key lifts, the rest inside a superset and the effort of a hold come at Normal', () => {
+    for (const fn of [showsExerciseCopy, showsRoutineNote, showsKeyLifts, showsSupersetGap, showsHoldEffort]) {
+      expect([fn(SIMPLE), fn(NORMAL), fn(FULL)], fn.name).toEqual([false, true, true])
+    }
+  })
+  it('the training-max cycles, the hold in every rep and the spread of the 1RM formulas come at Full', () => {
+    for (const fn of [showsTrainingMaxRules, showsRepHold, showsOneRmSpread]) {
+      expect([fn(SIMPLE), fn(NORMAL), fn(FULL)], fn.name).toEqual([false, false, true])
+    }
+  })
+  it('keeps the control of what is already set', () => {
+    expect(showsTrainingMaxRules(SIMPLE, { prog: 'wendler' })).toBe(true)
+    expect(showsTrainingMaxRules(SIMPLE, { prog: 'accumulation' })).toBe(true)
+    expect(showsTrainingMaxRules(SIMPLE, { prog: 'linear' })).toBe(false)
+    expect(showsRepHold(NORMAL, { repHold: 5 })).toBe(true)
+    expect(showsSupersetGap(SIMPLE, 15)).toBe(true)
+    expect(showsRoutineNote(SIMPLE, { note: 'slow' })).toBe(true)
+    expect(showsKeyLifts({ ...SIMPLE, keyLifts: ['0025'] })).toBe(true)
+  })
+})

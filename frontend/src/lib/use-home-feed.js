@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 import { programInbox, announcements } from './api.js'
 import { describeOffer } from './coach-program.js'
-import { exCount } from './format.js'
+import { exCount } from './format.ts'
 import { t } from './i18n.js'
 
 export const NOTICES_SEEN_KEY = 'gym_notices_seen'

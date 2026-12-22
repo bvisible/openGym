@@ -7,7 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
 import { DEF, useStore } from '../store/useStore.js'
-import { POLICY_DESC } from '../lib/progression.js'
+import { POLICY_DESC } from '../lib/progression.ts'
 
 vi.mock('../lib/api.js', () => ({
   //// Neoffice — BOOT: the page's boot data (lib/api.js), read by our screens at import.

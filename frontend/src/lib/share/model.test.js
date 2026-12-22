@@ -3,8 +3,8 @@
 //// set labels, and only the numbers the member ticked.
 import { describe, expect, it } from 'vitest'
 import { exerciseDetail, shareModel, shareChoices, PICKS, DEFAULT_PICKS } from './model.js'
-import { setLabel } from '../history.js'
-import { fmtDate } from '../format.js'
+import { setLabel } from '../history.ts'
+import { fmtDate } from '../format.ts'
 
 const names = { bench: 'barbell bench press', curl: 'dumbbell curl', squat: 'squat', row: 'cable row', run: 'treadmill' }
 const nameOf = entry => names[entry.id] || entry.id

@@ -17,7 +17,7 @@ vi.mock('./lib/share/send.js', () => ({ sendImage: (...a) => h.send(...a), copyI
 
 import { DEF, useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
-import { _setLangState } from './lib/i18n-core.js'
+import { _setLangState } from './lib/i18n-core.ts'
 import { bindUI } from './components/ui.jsx'
 import { shareWorkoutImageSheet, workoutDetailSheet } from './sheets.jsx'
 

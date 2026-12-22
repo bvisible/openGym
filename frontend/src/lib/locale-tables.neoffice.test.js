@@ -6,9 +6,9 @@
 //// catalogue's body parts in locale-coverage.test.js; a table that comes to matter joins the list.
 import { describe, expect, it } from 'vitest'
 import { CATEGORY_TEXT } from './coach.js'
-import { MUSCLE_NAME } from './muscles.js'
-import { POLICY_NAME, POLICY_DESC } from './progression.js'
-import { DAYN, DAYS } from './format.js'
+import { MUSCLE_NAME } from './muscles.ts'
+import { POLICY_NAME, POLICY_DESC } from './progression.ts'
+import { DAYN, DAYS } from './format.ts'
 
 const TABLES = {
   //// v1.4 made each entry a function (t() runs at render, in the language then active): called here, in English,

@@ -11,7 +11,7 @@
 import Stepper from './Stepper.jsx'
 import { Row, Switch } from './ui.jsx'
 import { t } from '../lib/i18n.js'
-import { fmtNum } from '../lib/format.js'
+import { fmtNum } from '../lib/format.ts'
 import { setPlanOf, setPlanLine, startSetPlan, dropSetPlan, editSetReps } from '../lib/set-plan.js'
 
 export default function SetPlanFields({ c, setC, perSide, bw, unit }) {

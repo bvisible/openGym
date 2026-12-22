@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t, tn } from '../lib/i18n.js'
-import { fmtAgo, changeCount } from '../lib/format.js'
+import { fmtAgo, changeCount } from '../lib/format.ts'
 //// Neoffice — no passkey, media-sync, ConnectSheet or PasswordAuth imports: not shipped here. Of the
 //// sheets, only the menu: the changes kept for another account are saved as a backup file (v1.3.10).
 import { MOBILE, shareExport } from '../lib/mobile.js'

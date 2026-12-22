@@ -3,11 +3,11 @@
 //// What the home screen says about today (views/HomeToday.jsx), as plain data so that a test can read it without mounting anything.
 //// It decides nothing of its own: it reads the same lib functions the upstream home screen (views/Home.jsx) and the Start button read
 //// (effectiveRoutines, effectiveRoutineIds, nextTrainingDay, the coach week's queue), so the two can never disagree about what today is.
-import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay } from './history.js'
-import { queueOf, pinState } from './queue.js'
+import { effectiveRoutines, effectiveRoutineIds, nextTrainingDay, dayOverridden } from './history.ts'
+import { queueOf } from './queue.ts'
 import { scheduleModeOf } from './rotation.js'
 import { dayNoteOf } from './day-notes.js'
-import { isoOf, weekStartOf, weekDayOffset } from './format.js'
+import { isoOf, weekStartOf, weekDayOffset } from './format.ts'
 
 /**
  * The state of today, in one of six kinds:
@@ -33,14 +33,13 @@ export function todayHero(S, iso) {
   if (last && routines.every(r => covered(r.id))) return { kind: 'done', title: last.name || '', routineIds: [] }
 
   if (routines.length) {
-    // A fulfilled pin (a coach session pinned to today and since done) reads as no override.
-    const pinned = S.dayPlan && S.dayPlan[iso] !== undefined && pinState(S, S.dayPlan[iso]) !== 'done'
+    // A fulfilled pin (a coach session pinned to today and since done) reads as no override; a date given several routines (v1.4.7) counts by what is left of it.
     return {
       kind: 'planned',
       title: routines.map(r => r.name).join(' + '),
       exercises: routines.reduce((n, r) => n + (r.ex ? r.ex.length : 0), 0),
       routineIds: effectiveRoutineIds(S, iso),
-      rescheduled: !!pinned,
+      rescheduled: dayOverridden(S, iso, iso),
     }
   }
 

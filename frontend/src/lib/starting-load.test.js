@@ -11,7 +11,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { suggestStartingLoad, roundDownToPlate } from './starting-load.js'
-import { EXIDX } from './exercises.js'
+import { EXIDX } from './exercises.ts'
 
 //// Real catalogue rows rather than invented ones: the module matches on `tg`
 //// and `eq`, so a fabricated pair would test my fixture's agreement with

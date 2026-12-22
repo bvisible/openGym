@@ -6,7 +6,7 @@ vi.mock('./i18n.js', () => ({
   tn: (one, other, n, ...rest) => [n, ...rest].reduce((out, v, i) => out.replaceAll('{' + i + '}', v), n === 1 ? one : other),
   dateLocale: () => 'en-GB',
 }))
-vi.mock('./format.js', () => ({ fmtNum: n => String(Math.round(n * 10) / 10) }))
+vi.mock('./format.ts', () => ({ fmtNum: n => String(Math.round(n * 10) / 10) }))
 
 import { medalOf, medalName, tierState, amountOf, progressLine, nextLine, featuredBadges, fmtMoney, historyLines } from './badge-tiers.js'
 

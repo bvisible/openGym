@@ -8,12 +8,12 @@ import {
   cleanSetPlan, setPlanOf, plannedWeights, policyWithPlan, withoutRepsOfPlan, goalFor, startSetPlan, dropSetPlan,
   resizeSetPlan, editSetReps, evenSetPlan, unloadSetPlan, setPlanLine, MAX_SET_PLAN
 } from './set-plan.js'
-import { buildSets, exLine } from './history.js'
-import { readSession, policyFor, nextPrescription, applyPrescription } from './progression.js'
+import { buildSets, exLine } from './history.ts'
+import { readSession, policyFor, nextPrescription, applyPrescription } from './progression.ts'
 import { buildSessionEntries } from './session-start.js'
 import { buildPlanBundle, parsePlan, mergePlan, planPrintHTML } from './plan-share.js'
 import { applyCoachProgram } from './coach-program.js'
-import { EXDB, isAssisted } from './exercises.js'
+import { EXDB, isAssisted } from './exercises.ts'
 import { convertWeight } from './units.js'
 
 // A plainly loaded lift, as progression.test.js picks one.

@@ -1311,7 +1311,7 @@ paths:
       operationId: watchSnapshot
       summary: The page's snapshot for the profile's watches
       description: |
-        The JSON text the page sends any watch (`frontend/src/lib/watch-sync.js` buildSnapshot),
+        The JSON text the page sends any watch (`frontend/src/lib/watch-sync.ts` buildSnapshot),
         64 KB at most. 409 `no-watch` while no watch is paired.
       requestBody:
         required: true

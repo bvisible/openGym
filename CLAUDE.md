@@ -223,6 +223,12 @@ et ne pousser qu'une fois les tests verts.
   compris : « Prochain exercice quand le repos finit » est ACTIVÉ par défaut chez l'amont (#1149)** ; notre interrupteur reste au niveau Normal, le défaut s'applique partout (Cartes et Focus seulement).
   **À refaire après chaque fusion** : `npm ci` dans `frontend` (un `node_modules` ancien n'a pas TypeScript 7), `npm test`, `npm run typecheck`, puis la copie du serveur
   (`node scripts/export-club-names.mjs fr > ../neoffice_gym/neoffice_gym/data/exercise_names_fr.json`) : les noms 0316, 0576 et 0577 ont changé chez l'amont, et `club-names/fr.js` garde l'ancien nom de 0316.
+- **La v1.4.7 (22.12, note `…/117-…`)** : 534 commits, 67 fichiers en conflit. **`lib/*.js` passe en TypeScript** (une trentaine de modules ; `history.js` éclaté dans `lib/history/*.ts`) : chaque import, `vi.mock` et chemin
+  de NOS fichiers se réécrit en `.ts` avant le premier test, nos ajouts dans ces fichiers se typent (`npm run typecheck`), notre plan par série vit dans `history/labels.ts` et `history/build-sets.ts`. **29 langues × 6 501 clés**
+  (`ca`, `fi`, `he` neuves, nos 431 chaînes par Haiku, jamais relues par un natif). **Niveaux** (`lib/level-visibility.js`, bloc « what v1.4.7 added ») : Avancé = 5/3/1 et accumulation, tenir chaque répétition, écart des formules
+  de 1RM ; Normal = copie d'un exercice, note de routine, exercices clés, repos dans un superset, effort d'un maintien ; la proposition « mettre la routine à jour » de la fin de séance suit `showsPlanTools` ET le droit
+  `perms.editPlan`. **Reporté à la main** : Démarrer demande quoi faire quand le plan du jour est fait (`TabBarCentered`), une date à plusieurs routines (`lib/home-today.js`). **Non livré** : la carte Mensurations de l'accueil,
+  l'image « Toutes les séries », le repli gzip du pare-feu, la superposition de l'appareil photo.
 - **Les écrans, avant et après** (v1.4.5) : juste avant la fusion, un passage des parcours du club sur osiris (`neoffice_gym` `journeys/play.py --out /home/neoffice/journeys/gym/before-vX.Y.Z`) ; une fois la fusion tirée sur osiris, le même passage, puis comparer le texte de chaque écran (`steps[].pages[].text` des deux `report.json`) niveau par niveau. C'est ce qui a trouvé, à la v1.4.5, deux boutons de l'amont en trop au niveau Simple, que ni les tests ni le test du jargon ne voyaient.
 - Partout ailleurs : **leur code**, avec nos `////` réappliqués par-dessus.
 

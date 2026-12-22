@@ -10,7 +10,7 @@
 //// A server that predates levels sends none of that: such a badge reads as one level, earned or not.
 
 import { t, tn, dateLocale } from './i18n.js'
-import { fmtNum } from './format.js'
+import { fmtNum } from './format.ts'
 
 const MEDALS = ['bronze', 'silver', 'gold']
 

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { createHash } from 'node:crypto'
 import pt from '../locales/pt.js'
 import ptBR, { PT_BR_OVERRIDES } from '../locales/pt-BR.js'
-import { DATE_LOCALES, LANGS } from './i18n-core.js'
+import { DATE_LOCALES, LANGS } from './i18n-core.ts'
 
 const placeholders = value => [...String(value).matchAll(/\{\d+\}/g)].map(match => match[0]).sort()
 const byCodeUnit = ([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)
@@ -52,7 +52,8 @@ describe('Brazilian Portuguese locale', () => {
     //// Recomputed for the starter routines' names (#2705; 4,282 overrides, 1,976 inherited): « Corpo inteiro A », « Halteres A »… read the same in Brazil.
     //// Recomputed for the package session's two sentences (#2734; 4,282 overrides, 1,978 inherited): « Foi utilizada uma sessão do teu pacote… » reads the same in Brazil.
     //// Recomputed after the v1.4.6 merge (4,402 overrides, 2,000 inherited; were 4,282 and 1,978): upstream's own pt-BR wording of 120 new strings, 22 more read the same in Brazil and inherit.
-    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('ac7213a5d07ba7922610a49a5f34132104c3af936eaa59b0d0b1f15377a2bdc4')
+    //// Recomputed after the v1.4.7 merge (4,494 overrides, 2,007 inherited; were 4,402 and 2,000): upstream's own pt-BR wording of its new strings, the few others read the same in Brazil and inherit.
+    expect(fingerprint, 'pt-PT inheritance changed; review the inherited pt-BR wording').toBe('439743fe6f54b34730dc738adfb1ab0d4dfb1751f1d2e4ae0662a218d369d53a')
   })
 
   // pt-PT labelled Unpair 'Desfazer': Undo, in Portuguese (it is pt-BR's Undo), on the button that

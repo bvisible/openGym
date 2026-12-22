@@ -2,8 +2,8 @@
 //// The member's own name for an exercise wins everywhere, and the search still
 //// finds the exercise by its catalogue name.
 import { afterEach, describe, expect, it } from 'vitest'
-import { catalogueNameFor, exerciseAliasOf, exerciseNameFor, exerciseNameSearchText, getNamesVersion, setExerciseAliases } from './i18n-core.js'
-import { matchExercise } from './exercises.js'
+import { catalogueNameFor, exerciseAliasOf, exerciseNameFor, exerciseNameSearchText, getNamesVersion, setExerciseAliases } from './i18n-core.ts'
+import { matchExercise } from './exercises.ts'
 
 const dip = { id: '0251', n: 'chest dip' }
 

@@ -5,9 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./health-sync.js', () => ({ loadHealth: async () => ({ on: false }), onHealthChange: () => () => {} }))
 //// Neoffice — upstream bundles the clips inside the app (a relative path), ours are served by the club's instance (/assets/opengym/media/clip/, an absolute path the watch cannot be sent): the test plays upstream's layout.
-vi.mock('./exercises.js', async orig => ({ ...(await orig()), gifSrc: ex => 'exercise-media/clip/' + ex.gif }))
+vi.mock('./exercises.ts', async orig => ({ ...(await orig()), gifSrc: ex => 'exercise-media/clip/' + ex.gif }))
 
-import { startWatchSync, _setWatchPluginForTest, _resetWatchSync } from './watch-sync.js'
+import { startWatchSync, _setWatchPluginForTest, _resetWatchSync } from './watch-sync.ts'
 import { writeWatchPrefs } from './watch-settings.js'
 
 beforeEach(() => { localStorage.clear(); _resetWatchSync() })

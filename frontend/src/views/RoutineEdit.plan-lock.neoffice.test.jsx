@@ -11,7 +11,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import RoutineEdit from './RoutineEdit.jsx'
 import { DEF, useStore } from '../store/useStore.js'
-import { POLICY_DESC, POLICY_NAME } from '../lib/progression.js'
+import { POLICY_DESC, POLICY_NAME } from '../lib/progression.ts'
 import { exConfigSheet, exerciseDetailSheet } from '../sheets.jsx'
 
 vi.mock('../lib/api.js', () => ({ BOOT: {}, api: vi.fn(() => Promise.resolve({})) }))

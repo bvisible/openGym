@@ -2,7 +2,7 @@
 //// Neoffice — added file (no upstream equivalent). What the calmed home screen says about today (lib/home-today.js).
 import { describe, expect, it } from 'vitest'
 import { DEF } from '../store/useStore.js'
-import { todayISO, isoOf } from './format.js'
+import { todayISO, isoOf } from './format.ts'
 import { todayHero, weekDots } from './home-today.js'
 
 const base = over => ({ ...JSON.parse(JSON.stringify(DEF)), routines: [], workouts: [], dayPlan: {}, week: {}, active: null, queue: null, rotation: null, scheduleMode: null, ...over })
@@ -72,7 +72,7 @@ describe('todayHero', () => {
   })
 
   it('agrees with the Start button on which routines today holds (same lib function)', async () => {
-    const { effectiveRoutineIds } = await import('./history.js')
+    const { effectiveRoutineIds } = await import('./history.ts')
     const S = base({ routines: [push, pull], week: { [weekdayOf(today())]: ['r2'] } })
     expect(todayHero(S, todayISO()).routineIds).toEqual(effectiveRoutineIds(S, todayISO()))
   })

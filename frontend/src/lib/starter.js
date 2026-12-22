@@ -6,16 +6,16 @@
 // hang) is [exerciseId, sets, seconds, 'time'] (#964): three 40 s holds, not three reps. The key is what a plan's
 // schedule points at, so a weekday never depends on the position of a routine in the array.
 // Names stay canonical English — they become ordinary user routines, which are not translated.
-import { uid } from './format.js'
-import { EXIDX } from './exercises.js'
+import { uid } from './format.ts'
+import { EXIDX } from './exercises.ts'
 import { eqAvailable, ALL_EQUIPMENT } from './equipment.js'
-import { defaultConfig } from './history.js'
+import { defaultConfig } from './history.ts'
 import { STARTER_PLANS, AWAY_PLANS } from '../../../api/coach/core/starter-plans.js'
 //// Neoffice — a routine a member loads from a starter plan is named in the journal's language (neoffice-maintenance#2705): the
 //// catalogue names it in English (« Full Body A », « Push Day ») and the name was copied as is into a French member's plan. The
 //// names are literal t() calls, as the chooser's plan names in sheets.jsx, so the packs' checks see them; a name the table does not
 //// know stays as the catalogue wrote it, and a routine already loaded keeps its name (it is the member's from then on).
-import { t } from './i18n-core.js'
+import { t } from './i18n-core.ts'
 const routineNames = () => ({
   'Push Day': t('Push Day'), 'Pull Day': t('Pull Day'), 'Leg Day': t('Leg Day'),
   'Upper A': t('Upper A'), 'Upper B': t('Upper B'), 'Lower A': t('Lower A'), 'Lower B': t('Lower B'),

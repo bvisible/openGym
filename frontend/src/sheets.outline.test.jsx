@@ -142,7 +142,7 @@ describe('the outline is something you act on', () => {
     }
     //// And at least one is the name the catalogue actually holds for 0025,
     //// so a future fallback that invents a prettier placeholder is caught too.
-    const { EXIDX } = await import('./lib/exercises.js')
+    const { EXIDX } = await import('./lib/exercises.ts')
     expect(names).toContain(EXIDX['0025'].n)
   })
 })

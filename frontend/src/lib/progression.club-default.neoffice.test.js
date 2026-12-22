@@ -5,8 +5,8 @@
 //// default off — an absent key (an older server, no club, the mobile build) keeps upstream's linear progression — and a rule written on
 //// the exercise or on its routine always wins over the club's default.
 import { describe, expect, it } from 'vitest'
-import { clubAutoProgression, nextPrescription, policyFor, profileRule } from './progression.js'
-import { EXDB, isAssisted } from './exercises.js'
+import { clubAutoProgression, nextPrescription, policyFor, profileRule } from './progression.ts'
+import { EXDB, isAssisted } from './exercises.ts'
 
 const LIFT = EXDB.find(e => e.bp !== 'cardio' && !['upper legs', 'lower legs', 'back', 'hips', 'glutes'].includes(e.bp) && !['body weight', 'band', 'resistance band'].includes(e.eq) && !isAssisted(e.id)).id
 const cfg = { id: LIFT, sets: 3, reps: 5, weight: 60 }

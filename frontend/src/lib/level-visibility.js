@@ -259,6 +259,36 @@ export const showsRoutineTypeControl = (S, circuit) => atLeast(S, 'normal') || B
 /** « Log recovery » in History (v1.4.5: a sauna, an ice bath): the Normal level's. A recovery already logged stays in the list at every level. */
 export const showsRecoveryLog = S => atLeast(S, 'normal')
 
+//// ─── what v1.4.7 added (merged 22.12) ──────────────────────────────────────────────────────────────────────
+//// Same shape as everything above: the CONTROL goes, never the DATA.
+
+/** The training-max rules of an exercise's progression (5/3/1, accumulation / intensification): a strength cycle has to be taught. The Advanced
+ *  level's, kept on an exercise that already follows one. */
+export const showsTrainingMaxRules = (S, config) =>
+  atLeast(S, 'full') || Boolean(config && (config.prog === 'wendler' || config.prog === 'accumulation'))
+
+/** « Hold each rep » on an exercise config (rehab and control work): the Advanced level's, kept once the exercise has one (the coach may have
+ *  sent it). The tag and its guide in the workout are drawn at every level: they are what the plan asks for. */
+export const showsRepHold = (S, config) => atLeast(S, 'full') || Number(config && config.repHold) > 0
+
+/** « Rest between the exercises » of a superset round: the Normal level's, kept once the superset has one. */
+export const showsSupersetGap = (S, gap) => atLeast(S, 'normal') || Number(gap) > 0
+
+/** The note of a whole routine, in its editor: the Normal level's, kept once there is one. The workout shows it at every level. */
+export const showsRoutineNote = (S, routine) => atLeast(S, 'normal') || Boolean(routine && routine.note)
+
+/** « Duplicate » / « Make a custom copy » in an exercise's sheet: the Normal level's. */
+export const showsExerciseCopy = S => atLeast(S, 'normal')
+
+/** « Key lifts » in Stats: the Normal level's, kept once some are picked. */
+export const showsKeyLifts = S => atLeast(S, 'normal') || Boolean(S && Array.isArray(S.keyLifts) && S.keyLifts.length)
+
+/** How far the 1RM formulas disagree (« (95–103) » beside the estimate): the Advanced level's. */
+export const showsOneRmSpread = S => atLeast(S, 'full')
+
+/** « How hard it felt » on a timed hold: the Normal level's (cardio keeps it at every level, as before). */
+export const showsHoldEffort = S => atLeast(S, 'normal')
+
 /** « Ladders » in the exercise library (v1.4.5: bodyweight skill chains, easiest to hardest): the Normal level's. */
 export const showsLadders = S => atLeast(S, 'normal')
 

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { workoutText } from './workout-text.js'
-import { fmtDate } from './format.js'
-import { EXIDX } from './exercises.js'
-import { EXERCISE_NAME_LANGS, _setLangState, exerciseNameFor } from './i18n-core.js'
+import { fmtDate } from './format.ts'
+import { EXIDX } from './exercises.ts'
+import { EXERCISE_NAME_LANGS, _setLangState, exerciseNameFor } from './i18n-core.ts'
 //// Neoffice — French is shown as the club's names over the generated ones (lib/club-names.js).
 import clubFr from '../club-names/fr.js'
 import { layClubNames } from './club-names.js'

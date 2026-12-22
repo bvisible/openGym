@@ -2,11 +2,13 @@
 import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.js'
-import { todayISO } from '../lib/format.js'
+import { effectiveRoutineIds, effectiveRoutines } from '../lib/history.ts'
+import { todayISO } from '../lib/format.ts'
 //// Neoffice — upstream v1.4.5's Start button, mirrored here: a day trained separately (#908), the picker on a long press or on every tap (#930).
 import { dayApart, nextSessionIds } from '../lib/day-sessions.js'
 import { START_HOLD_MS } from './TabBar.jsx'
+//// Neoffice — upstream v1.4.7's: today's plan already done, Start asks what to train instead of beginning it again.
+import { planDoneOn } from '../lib/today-done.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import { MOBILE } from '../lib/mobile.js'
@@ -80,7 +82,8 @@ export default function TabBarCentered({ onStart, onPick }) {
         if (ids) { onStart(ids); return }
       // A weekday can hold several routines; start the combined session if any of them has
       // exercises, otherwise fall through to the picker.
-      } else if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
+      } else if (planDoneOn(S, todayISO())) { if (onPick) { onPick(); return } }
+      else if (effectiveRoutines(S, todayISO()).some(r => r.ex.length)) { onStart(effectiveRoutineIds(S, todayISO())); return }
     }
     nav('/workout')
   }

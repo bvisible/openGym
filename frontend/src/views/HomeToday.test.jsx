@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import HomeToday from './HomeToday.jsx'
 import { DEF, useStore } from '../store/useStore.js'
-import { todayISO } from '../lib/format.js'
+import { todayISO } from '../lib/format.ts'
 import { NOTICES_SEEN_KEY } from '../lib/use-home-feed.js'
 import { startFlow, bwSheet, coachOfferSheet, starterPlanSheet } from '../sheets.jsx'
 

@@ -256,4 +256,14 @@ describe('workout detail: one options row instead of a column of buttons', () =>
     ])
     expect(menu.querySelector('.menu-item.danger .tt').textContent).toBe('Delete workout')
   })
+
+  it('keeps Share as image with the Motivation module off (Discord)', () => {
+    const w = workout([{ id: lifts[0], target: { mode: 'reps' }, sets: [done(80, 5)] }])
+    useStore.setState(s => ({ S: { ...s.S, workouts: [w], modules: { motivation: false } } }))
+    workoutDetailSheet(w)
+    const host = mountTopSheet()
+    //// Neoffice — the club's share sheet opens from the Share button of the sheet, not from the menu (see the options test above).
+    expect([...host.querySelectorAll('button')].map(b => b.textContent.trim())).toContain('Share')
+    useStore.setState(s => ({ S: { ...s.S, modules: {} } }))
+  })
 })
