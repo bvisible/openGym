@@ -1,0 +1,1 @@
+import"./i18n-BV-mecri.js";import"./api-C2dRehVV.js";var e=e=>e?.shared&&Array.isArray(e.shared.types)?e.shared:null,t=(t,n)=>!!n&&!n.guest&&!!e(t);export{t};
