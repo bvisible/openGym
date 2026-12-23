@@ -4691,6 +4691,8 @@ export const PT_BR_OVERRIDES = {
   "{0} waiting for room in your balance. It unlocks as soon as you spend a voucher.": "{0} aguardando espaço no saldo. É liberado assim que você usar um vale.",
   "{0} referral": "{0} membro indicado",
   "{0} referrals": "{0} membros indicados",
+  //// Neoffice — the module « Body » without the progress photos, which the club's journal does not have (lib/modules.js)
+  "Weigh-ins, measurements and your weight goal.": "Pesagens, medidas e sua meta de peso.",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

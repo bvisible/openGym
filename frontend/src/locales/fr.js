@@ -5448,7 +5448,7 @@ export default {
   "Moved to the week of {0}.": "Déplacée à la semaine du {0}.",
   "My ladder": "Mon échelle",
   "Name your own, like “Sandbag”": "Donnez-lui un nom, comme « Sac de sable »",
-  "Needs your own kit (optional)": "Demandez votre matériel (facultatif)",
+  "Needs your own kit (optional)": "Nécessite votre propre matériel (facultatif)",
   "New ladder": "Nouvelle échelle",
   "Next rung": "Échelon suivant",
   "Next up": "À suivre",
@@ -6608,4 +6608,6 @@ export default {
   //// Neoffice — what the screen says once a class is settled by a session of the member's package (sheets.jsx `packageUsed`, neoffice-maintenance#2734)
   "A session of your package was used: {0} sessions left.": "Une séance de votre forfait a été utilisée : il vous en reste {0}.",
   "A session of your package was used: that was the last one.": "Une séance de votre forfait a été utilisée : c’était la dernière.",
+  //// Neoffice — the module « Body » without the progress photos, which the club's journal does not have (lib/modules.js)
+  "Weigh-ins, measurements and your weight goal.": "Pesées, mensurations et votre objectif de poids.",
 }

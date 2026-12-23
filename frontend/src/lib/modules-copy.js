@@ -11,7 +11,8 @@ export const moduleCopy = () => ({
   videos: [t('Form videos'), t('Film a set and watch it back right under the row.')],
   watch: [t('Watch'), t('Log sets from your wrist on an Apple Watch, Wear OS, Garmin or Zepp watch.')],
   checkin: [t('Gym check-in'), t('Your membership codes on Home, and NFC stickers that start a workout.')],
-  body: [t('Body'), t('Weigh-ins, measurements, progress photos and your weight goal.')],
+  //// Neoffice — without upstream's « progress photos »: they are not part of the club's journal (07.10).
+  body: [t('Body'), t('Weigh-ins, measurements and your weight goal.')],
   health: [t('Health'), t('Apple Health or Health Connect, heart rate and recovery tips.')],
   motivation: [t('Motivation'), t('Streaks, challenges, badges, recaps and your year in openGym.')],
   coach: [t('AI Coach'), t('Reviews your training and suggests changes. You still say yes or no.')],

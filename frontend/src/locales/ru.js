@@ -6611,4 +6611,6 @@ export default {
   //// Neoffice — what the screen says once a class is settled by a session of the member's package (sheets.jsx `packageUsed`, neoffice-maintenance#2734)
   "A session of your package was used: {0} sessions left.": { one: "Использовано одно занятие из твоего пакета: осталось {0} занятие.", few: "Использовано одно занятие из твоего пакета: осталось {0} занятия.", many: "Использовано одно занятие из твоего пакета: осталось {0} занятий." },
   "A session of your package was used: that was the last one.": "Использовано занятие из твоего пакета: это было последнее.",
+  //// Neoffice — the module « Body » without the progress photos, which the club's journal does not have (lib/modules.js)
+  "Weigh-ins, measurements and your weight goal.": "Взвешивания, замеры и цель по весу.",
 }

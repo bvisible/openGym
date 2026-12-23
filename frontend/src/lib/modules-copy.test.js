@@ -12,3 +12,11 @@ describe('modules-copy', () => {
     expect(Object.keys(m).length).toBeGreaterThanOrEqual(MODULES.length)
   })
 })
+
+//// Neoffice — the club's journal has no progress photos: the page must not offer them, in any language's key.
+describe('the club’s modules', () => {
+  it('do not promise progress photos', () => {
+    for (const x of MODULES) expect(x.desc).not.toMatch(/photo/i)
+    for (const words of Object.values(moduleCopy())) expect(words.join(' ')).not.toMatch(/photo/i)
+  })
+})

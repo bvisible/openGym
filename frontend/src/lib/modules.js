@@ -41,7 +41,8 @@ export const MODULES = [
   { id: 'checkin', group: 'training', icon: 'qr', tint: 'var(--blue)', title: 'Gym check-in',
     desc: 'Your membership codes on Home, and NFC stickers that start a workout.' },
   { id: 'body', group: 'body', icon: 'scale', tint: 'var(--teal)', title: 'Body',
-    desc: 'Weigh-ins, measurements, progress photos and your weight goal.' },
+    //// Neoffice — without upstream's « progress photos »: they are not part of the club's journal (07.10).
+    desc: 'Weigh-ins, measurements and your weight goal.' },
   { id: 'health', group: 'body', icon: 'heart', tint: 'var(--red)', title: 'Health',
     desc: 'Apple Health or Health Connect, heart rate and recovery tips.' },
   { id: 'motivation', group: 'extras', icon: 'flame', tint: 'var(--orange)', title: 'Motivation',
