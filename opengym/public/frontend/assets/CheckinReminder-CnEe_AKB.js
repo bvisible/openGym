@@ -1,1 +1,0 @@
-import"./i18n-BV-mecri.js";import{r as e}from"./useStore-D5kNIQCt.js";import"./measurements-B5zSPGxe.js";import"./i18n-core-CPWbTvVr.js";import"./format-AEHIkTTa.js";import"./mobile-C6WskMNt.js";import"./useUI-BulCbv_a.js";import{t}from"./jsx-runtime-LKYXHABd.js";import"./ui-D3FqKRnp.js";t();function n({page:t=!1}={}){return e(e=>e.S),null}export{n as t};

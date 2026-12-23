@@ -1,0 +1,1 @@
+import"./i18n-whtFr2ZM.js";import{r as e}from"./useStore-BNSWo4Hb.js";import"./measurements-bAvS0kpX.js";import"./i18n-core-CPWbTvVr.js";import"./format-AEHIkTTa.js";import"./mobile-N1q73-eI.js";import"./useUI-DJfEwGth.js";import{t}from"./jsx-runtime-LKYXHABd.js";import"./ui-DprJpYzb.js";t();function n({page:t=!1}={}){return e(e=>e.S),null}export{n as t};
