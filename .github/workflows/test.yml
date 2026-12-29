@@ -27,7 +27,7 @@ on:
     # //// check and the fatigue probe were all dormant here — the only thing
     # //// firing on a push was the artifact bot, which builds without testing.
     # //// A workflow can be perfectly consistent with itself and watch nothing.
-    branches: [main, coach, version-15]
+    branches: [main, coach, version-15, version-16]
     paths:
       - 'frontend/**'
       - 'api/**'
