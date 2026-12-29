@@ -2,7 +2,7 @@
 # openGym — fork Neoffice
 
 Carnet d'entraînement (PWA React), servi par Frappe sous `/gym`. Ce dépôt est un **fork public** (AGPL) de `github.com/DuarteSantos8/openGym`, pas un produit à nous : la moitié du travail consiste à rester mergeable.
-Notre branche est **`version-15`**, la seule (ni branche filet, ni worktree). Dernière version d'amont fusionnée : **v1.4.7** (22.12.2026).
+Notre branche est **`version-16`**, la seule (ni branche filet, ni worktree). Dernière version d'amont fusionnée : **v1.4.7** (22.12.2026).
 **Rien de notre métier n'entre ici** : coachs, programmes, prescriptions, abonnements, DocTypes vivent dans `bvisible/neoffice_gym`, privé. Jamais un nom de client, un mot de passe ni une capture d'un club, dans aucun fichier ni message de commit.
 
 > Ce fichier porte les règles de toutes les sessions ; le détail est dans `docs/agent-notes/` (table « Où est quoi »). L'amont a son propre `CLAUDE.md`, écrasé par celui-ci à chaque fusion : sa carte se lit par `git show v1.4.7:CLAUDE.md`.
@@ -56,9 +56,9 @@ Le paquet est **commité** : à chaque push qui touche `frontend/`, `.github/wor
 
 Lire `docs/agent-notes/upstream-merge.md` en entier avant de commencer, puis les notes de la dernière version.
 1. `git fetch upstream --tags`, après avoir vérifié que `upstream` est `github.com/DuarteSantos8/openGym`. Le nom du remote varie d'une copie à l'autre (`git remote -v`) : la maison du projet est GitHub, GitLab n'est qu'un miroir.
-2. Filtrer la plage par `scripts/import-upstream-range.py` (il refuse s'il reste un visuel), fusionner la référence filtrée **dans un clone jetable**, sur `version-15`. La référence filtrée ne se pousse jamais.
+2. Filtrer la plage par `scripts/import-upstream-range.py` (il refuse s'il reste un visuel), fusionner la référence filtrée **dans un clone jetable**, sur `version-16`. La référence filtrée ne se pousse jamais.
 3. Garder **leur** code, reposer **nos** `////` ; langues par `node frontend/scripts/locale-merge3.mjs`.
-4. Tests, types, construction ; traduire l'écart du catalogue ; régénérer la copie des noms du serveur (`node scripts/export-club-names.mjs fr`) ; comparer les écrans avant et après sur osiris.
+4. Tests, types, construction ; traduire l'écart du catalogue ; régénérer la copie des noms du serveur (`node scripts/export-club-names.mjs fr`) ; comparer les écrans avant et après sur Horus.
 5. Écrire ce que la version a demandé dans `docs/agent-notes/upstream-merge-by-version.md`, et la version fusionnée en tête de ce fichier.
 
 ## Où est quoi
